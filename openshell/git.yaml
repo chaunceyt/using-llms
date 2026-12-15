@@ -1,0 +1,18 @@
+id: github
+display_name: github
+description: Github access
+category: source_control
+endpoints:
+- host: github.com
+  port: 443
+  # protocol: rest
+  # enforcement: enforce
+  # access: read-only
+- host: raw.githubusercontent.com
+  port: 443
+  protocol: rest
+  enforcement: enforce
+  access: read-only
+binaries:
+  - path: /usr/bin/git
+  - path: /usr/bin/curl

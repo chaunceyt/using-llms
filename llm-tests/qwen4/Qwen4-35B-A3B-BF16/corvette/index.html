@@ -1,0 +1,1748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1984 Chevrolet Corvette — Dealership Interactive Showroom Kiosk</title>
+<style>
+  :root{
+    --amber:#ffb000; --amber-dim:#8a6200; --gm-blue:#3f7fd4; --gm-blue-dim:#1c3a63;
+    --lcd-green:#39ff6a; --lcd-orange:#ff9a00; --lcd-red:#ff2a1a; --crt-bg:#05070a;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{width:100%;height:100%;overflow:hidden;background:var(--crt-bg);
+    font-family:"Courier New",Courier,monospace;color:var(--amber);}
+  #app-canvas{position:fixed;inset:0;display:block;}
+  /* ---------- CRT / scanline overlays ---------- */
+  #scanlines{position:fixed;inset:0;pointer-events:none;z-index:60;mix-blend-mode:overlay;opacity:.5;
+    background:repeating-linear-gradient(to bottom,rgba(255,255,255,.06) 0 1px,rgba(0,0,0,.14) 1px 3px);}
+  #vignette{position:fixed;inset:0;pointer-events:none;z-index:59;
+    background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%);}
+  body.noscan #scanlines{display:none;}
+  /* ---------- shared panel chrome ---------- */
+  .panel{position:fixed;z-index:70;background:linear-gradient(180deg,rgba(10,16,26,.92),rgba(4,7,12,.94));
+    border:1px solid var(--gm-blue-dim);box-shadow:0 0 0 1px rgba(63,127,212,.25),0 0 22px rgba(0,0,0,.7),inset 0 0 18px rgba(63,127,212,.08);
+    backdrop-filter:blur(2px);}
+  .panel h3{font-size:10px;letter-spacing:3px;color:var(--gm-blue);border-bottom:1px solid var(--gm-blue-dim);
+    padding:6px 10px 5px;text-transform:uppercase;white-space:nowrap;}
+  .btn{display:block;width:100%;text-align:left;background:rgba(20,30,48,.55);color:var(--amber);
+    border:1px solid var(--amber-dim);font-family:inherit;font-size:11px;letter-spacing:1px;
+    padding:7px 10px;margin:5px 0;cursor:pointer;text-transform:uppercase;transition:all .12s;}
+  .btn:hover{background:rgba(255,176,0,.14);box-shadow:0 0 10px rgba(255,176,0,.25);}
+  .btn.active{background:var(--amber);color:#100a00;border-color:var(--amber);
+    box-shadow:0 0 14px rgba(255,176,0,.55);text-shadow:none;}
+  .btn .k{color:var(--gm-blue);float:right;}
+  .btn.active .k{color:#402b00;}
+  /* ---------- header ---------- */
+  #hud-top{top:0;left:0;right:0;height:64px;display:flex;align-items:center;gap:18px;padding:0 18px;border-left:none;border-right:none;border-top:none;}
+  #bowtie{width:52px;height:20px;flex:0 0 auto;position:relative;}
+  #hud-top .titles{flex:1 1 auto;min-width:0;}
+  #hud-top .dept{font-size:10px;letter-spacing:4px;color:var(--gm-blue);}
+  #hud-top .name{font-size:20px;font-weight:bold;letter-spacing:6px;color:var(--amber);
+    text-shadow:0 0 12px rgba(255,176,0,.5);white-space:nowrap;overflow:hidden;}
+  #hud-top .slogan{font-size:10px;letter-spacing:2px;color:#cfe0ff;font-style:italic;white-space:nowrap;}
+  #hud-top .right{text-align:right;font-size:9px;letter-spacing:2px;color:var(--gm-blue);line-height:1.7;flex:0 0 auto;}
+  #clock{color:var(--lcd-green);font-size:12px;letter-spacing:3px;text-shadow:0 0 8px rgba(57,255,106,.6);}
+  /* ---------- camera bar (left) ---------- */
+  #cam-panel{top:84px;left:14px;width:228px;padding-bottom:8px;}
+  #cam-panel .body{padding:4px 8px 2px;}
+  /* ---------- controls (right) ---------- */
+  #ctrl-panel{top:84px;right:14px;width:250px;padding-bottom:8px;max-height:calc(100vh - 320px);overflow-y:auto;}
+  #ctrl-panel .body{padding:4px 8px 2px;}
+  #ctrl-panel::-webkit-scrollbar{width:6px;} #ctrl-panel::-webkit-scrollbar-thumb{background:var(--gm-blue-dim);}
+  /* ---------- paint configurator ---------- */
+  #paint-panel{right:14px;bottom:14px;width:250px;padding-bottom:10px;}
+  #paint-panel .body{padding:6px 10px 0;}
+  .swatches{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:6px;}
+  .swatch{width:30px;height:30px;border:2px solid #222;cursor:pointer;box-shadow:inset 0 0 6px rgba(0,0,0,.7),0 0 4px rgba(0,0,0,.6);}
+  .swatch.sel{border-color:var(--amber);box-shadow:0 0 10px rgba(255,176,0,.7);}
+  .swatch-label{font-size:9px;letter-spacing:1px;color:#cfe0ff;min-height:12px;margin-bottom:6px;white-space:nowrap;overflow:hidden;}
+  .trimrow{display:flex;gap:7px;margin-top:2px;}
+  .sec-label{font-size:9px;letter-spacing:3px;color:var(--gm-blue);margin:8px 0 5px;border-top:1px dashed var(--gm-blue-dim);padding-top:6px;}
+  /* ---------- spec card ---------- */
+  #spec-card{left:14px;bottom:14px;width:340px;min-height:120px;padding-bottom:10px;}
+  #spec-card .body{padding:8px 12px 0;}
+  #spec-title{font-size:13px;letter-spacing:2px;color:#fff;text-shadow:0 0 10px rgba(63,127,212,.8);margin-bottom:6px;}
+  #spec-text{font-size:11px;line-height:1.65;color:#bfe8ff;white-space:pre-wrap;}
+  #spec-text b{color:var(--amber);}
+  .blink{animation:blink 1s steps(2,start) infinite;}
+  @keyframes blink{to{visibility:hidden;}}
+  /* ---------- hint + boot ---------- */
+  #hint{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:70;font-size:10px;
+    letter-spacing:2px;color:var(--gm-blue);text-shadow:0 0 8px rgba(63,127,212,.6);pointer-events:none;white-space:nowrap;}
+  #boot{position:fixed;inset:0;z-index:200;background:#020409;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:22px;cursor:pointer;}
+  #boot .logo{font-size:34px;letter-spacing:12px;color:var(--amber);text-shadow:0 0 24px rgba(255,176,0,.6);text-align:center;}
+  #boot .sub{font-size:11px;letter-spacing:5px;color:var(--gm-blue);text-align:center;line-height:2;}
+  #boot .cta{font-size:13px;letter-spacing:4px;color:var(--lcd-green);text-shadow:0 0 10px rgba(57,255,106,.7);}
+  #boot .bars{display:flex;gap:4px;}
+  #boot .bars i{width:14px;height:26px;background:var(--lcd-green);opacity:.15;display:block;}
+  #boot .bars i.on{opacity:1;box-shadow:0 0 10px rgba(57,255,106,.8);}
+  #audio-note{position:fixed;left:50%;bottom:44px;transform:translateX(-50%);z-index:70;font-size:9px;letter-spacing:2px;color:var(--amber-dim);pointer-events:none;}
+  @media (max-width:1100px){#ctrl-panel{max-height:34vh;}}
+</style>
+</head>
+<body>
+<canvas id="app-canvas"></canvas>
+<div id="vignette"></div>
+<div id="scanlines"></div>
+
+<!-- ======= BOOT / TOUCH-TO-BEGIN ======= -->
+<div id="boot">
+  <div class="logo">CHEVROLET<br>CORVETTE</div>
+  <div class="sub">1984 MODEL YEAR &bull; DEALERSHIP INTERACTIVE SHOWROOM KIOSK<br>
+  MICROPROCESSOR CONTROLLED DEMONSTRATION SYSTEM &bull; GM PART NO. KIOSK-84-C4</div>
+  <div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="cta blink">&#9654; TOUCH SCREEN TO BEGIN &#9664;</div>
+</div>
+
+<!-- ======= HEADER ======= -->
+<div id="hud-top" class="panel">
+  <svg id="bowtie" viewBox="0 0 52 20"><polygon points="2,6 22,6 22,2 50,2 50,10 30,10 30,18 2,18" fill="none" stroke="#ffb000" stroke-width="2"/><polygon points="6,9 20,9 20,5 46,5 46,8 26,8 26,15 6,15" fill="#ffb000" opacity=".85"/></svg>
+  <div class="titles">
+    <div class="dept">CHEVROLET MOTOR DIVISION &bull; GENERAL MOTORS</div>
+    <div class="name">CORVETTE &lsquo;84 &mdash; INTERACTIVE SHOWROOM</div>
+    <div class="slogan">&ldquo;A CAR SO ADVANCED, IT COULDN&rsquo;T BE BUILT UNTIL NOW.&rdquo;</div>
+  </div>
+  <div class="right">
+    <div id="clock">--:--:--</div>
+    <div>SALES DEMO MODE <span class="blink">&#9608;</span></div>
+  </div>
+</div>
+
+<!-- ======= CAMERA PRESETS ======= -->
+<div id="cam-panel" class="panel">
+  <h3>&#9670; Video Brochure — Camera Views</h3>
+  <div class="body">
+    <button class="btn active" data-cam="orbit">Exterior Showroom Orbit <span class="k">1</span></button>
+    <button class="btn" data-cam="cockpit">Driver&rsquo;s Cockpit View <span class="k">2</span></button>
+    <button class="btn" data-cam="engine">L83 Cross-Fire Engine <span class="k">3</span></button>
+    <button class="btn" data-cam="rear">Rear Fastback &amp; Z51 <span class="k">4</span></button>
+    <button class="btn" data-cam="hero">1984 Brochure Hero Angle <span class="k">5</span></button>
+    <button class="btn" id="btn-scan">Scanlines: ON <span class="k">S</span></button>
+  </div>
+</div>
+
+<!-- ======= MECHANICAL CONTROLS ======= -->
+<div id="ctrl-panel" class="panel">
+  <h3>&#9670; Demonstration Controls</h3>
+  <div class="body">
+    <button class="btn" id="t-hood">Tilt Clamshell Hood <span class="k">H</span></button>
+    <button class="btn" id="t-dl">Open Left Door <span class="k">L</span></button>
+    <button class="btn" id="t-dr">Open Right Door <span class="k">R</span></button>
+    <button class="btn" id="t-hatch">Lift Rear Glass Hatch <span class="k">G</span></button>
+    <button class="btn" id="t-targa">Remove Targa Top <span class="k">T</span></button>
+    <button class="btn" id="t-lights">Pop-Up Headlights <span class="k">P</span></button>
+    <button class="btn" id="t-engine">Start L83 V8 Engine <span class="k">E</span></button>
+    <button class="btn" id="t-rev">Rev Throttle (hold) <span class="k">&#9654;</span></button>
+  </div>
+</div>
+
+<!-- ======= PAINT & TRIM ======= -->
+<div id="paint-panel" class="panel">
+  <h3>&#9670; 1984 Factory Colors &amp; Trim</h3>
+  <div class="body">
+    <div class="sec-label" style="margin-top:0;border-top:none;padding-top:0;">EXTERIOR FINISH</div>
+    <div class="swatches" id="paint-sw"></div>
+    <div class="swatch-label" id="paint-name">BRIGHT RED</div>
+    <div class="sec-label">LEATHER INTERIOR</div>
+    <div class="trimrow" id="trim-sw"></div>
+    <div class="swatch-label" id="trim-name">GRAPHITE LEATHER</div>
+  </div>
+</div>
+
+<!-- ======= SPEC CARD ======= -->
+<div id="spec-card" class="panel">
+  <h3>&#9670; Sales Presentation</h3>
+  <div class="body">
+    <div id="spec-title">THE 1984 CORVETTE</div>
+    <div id="spec-text">The New Spirit of America. Every panel of this machine was shaped in the wind tunnel&hellip;</div>
+  </div>
+</div>
+
+<div id="hint">DRAG TO ORBIT &bull; SCROLL TO ZOOM &bull; CLICK THE CAR TO OPERATE ITS MECHANISMS</div>
+<div id="audio-note">SYNTHESIZED V8 AUDIO ENABLED WITH ENGINE</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://unpkg.com/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tween.js/18.6.4/tween.umd.js"></script>
+<script>
+"use strict";
+/* =====================================================================
+   1984 CHEVROLET CORVETTE (C4) — PROCEDURAL SHOWROOM KIOSK
+   All geometry, textures, audio generated in code. No external assets.
+   ===================================================================== */
+
+/* ============================ 1. RENDERER / SCENE ============================ */
+const canvas = document.getElementById('app-canvas');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+renderer.outputEncoding = THREE.sRGBEncoding;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x04060a);
+scene.fog = new THREE.Fog(0x04060a, 18, 46);
+
+const camera = new THREE.PerspectiveCamera(42, window.innerWidth/window.innerHeight, 0.05, 200);
+camera.position.set(5.6, 2.1, 5.8);
+
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 0.62, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.minDistance = 1.2;
+controls.maxDistance = 16;
+controls.maxPolarAngle = Math.PI * 0.52;
+
+/* ============================ 2. PROCEDURAL STUDIO ENVIRONMENT ============================ */
+function buildEnvironment(){
+  const env = new THREE.Scene();
+  env.background = new THREE.Color(0x0a0e16);
+  const strip = (w,h,color,inten,pos,rot)=>{
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w,h),
+      new THREE.MeshBasicMaterial({color, side:THREE.DoubleSide}));
+    m.material.color.multiplyScalar(inten);
+    m.position.set(pos[0],pos[1],pos[2]);
+    if(rot) m.rotation.set(rot[0],rot[1],rot[2]);
+    env.add(m);
+  };
+  // overhead softbox banks (classic showroom ceiling strips)
+  strip(14,2.2,0xffffff,9,[0,7,-3],[Math.PI/2,0,0]);
+  strip(14,2.2,0xffffff,9,[0,7, 3],[Math.PI/2,0,0]);
+  strip(2.0,12,0xdfe8ff,5,[-8,4,0],[0,Math.PI/2,0]);
+  strip(2.0,12,0xffe9c9,4,[ 8,4,0],[0,-Math.PI/2,0]);
+  strip(16,4,0x22304a,1.4,[0,2,-9],[0,0,0]);          // GM blue back wall glow
+  strip(16,1.1,0xffb000,1.6,[0,0.6,9],[0,Math.PI,0]); // amber horizon accent
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(40,40),
+    new THREE.MeshBasicMaterial({color:0x11151d}));
+  floor.rotation.x = -Math.PI/2; env.add(floor);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  pmrem.compileEquirectangularShader();
+  const rt = pmrem.fromScene(env, 0.035);
+  pmrem.dispose();
+  return rt.texture;
+}
+const envMap = buildEnvironment();
+scene.environment = envMap;
+
+/* ============================ 3. LIGHTING RIG ============================ */
+const keyLight = new THREE.SpotLight(0xffffff, 1.5, 40, Math.PI/5, 0.45, 1.2);
+keyLight.position.set(4.5, 7.5, 3.5);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(2048,2048);
+keyLight.shadow.bias = -0.0004;
+keyLight.shadow.camera.near = 2; keyLight.shadow.camera.far = 22;
+scene.add(keyLight); scene.add(keyLight.target);
+keyLight.target.position.set(0,0.4,0);
+
+const fillLight = new THREE.DirectionalLight(0xbfd4ff, 0.35);
+fillLight.position.set(-6, 3.5, -2); scene.add(fillLight);
+const rimLight = new THREE.DirectionalLight(0xffc46b, 0.5);
+rimLight.position.set(-2, 2.5, -7); scene.add(rimLight);
+scene.add(new THREE.HemisphereLight(0x30405c, 0x0a0c10, 0.5));
+
+// work-lights that fade in when hoods/doors open so bays & cabin stay readable
+const engineBayLight = new THREE.PointLight(0xfff2dd, 0.0, 4.5, 2);
+engineBayLight.position.set(0, 1.0, 1.3); scene.add(engineBayLight);
+const cabinLight = new THREE.PointLight(0xffe8c4, 0.0, 3.5, 2);
+cabinLight.position.set(0, 1.05, 0.1); scene.add(cabinLight);
+const cargoLight = new THREE.PointLight(0xfff0d8, 0.0, 3.0, 2);
+cargoLight.position.set(0, 1.0, -1.2); scene.add(cargoLight);
+
+/* ============================ 4. SHOWROOM FLOOR ============================ */
+function floorTexture(){
+  const c = document.createElement('canvas'); c.width = c.height = 1024;
+  const g = c.getContext('2d');
+  g.fillStyle = '#0b0e14'; g.fillRect(0,0,1024,1024);
+  g.strokeStyle = 'rgba(63,127,212,0.16)'; g.lineWidth = 2;
+  for(let i=0;i<=16;i++){
+    const p = i*64;
+    g.beginPath(); g.moveTo(p,0); g.lineTo(p,1024); g.stroke();
+    g.beginPath(); g.moveTo(0,p); g.lineTo(1024,p); g.stroke();
+  }
+  g.strokeStyle = 'rgba(255,176,0,0.10)'; g.lineWidth = 5;
+  g.beginPath(); g.arc(512,512,300,0,Math.PI*2); g.stroke();
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(4,4);
+  return t;
+}
+const floorMesh = new THREE.Mesh(
+  new THREE.CircleGeometry(22, 72),
+  new THREE.MeshStandardMaterial({map:floorTexture(), color:0x9aa4b4,
+    metalness:0.55, roughness:0.32, envMapIntensity:0.8}));
+floorMesh.rotation.x = -Math.PI/2; floorMesh.receiveShadow = true;
+scene.add(floorMesh);
+
+// rotating display dais
+const dais = new THREE.Group(); scene.add(dais);
+const daisTop = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.55, 0.07, 72),
+  new THREE.MeshStandardMaterial({color:0x181d26, metalness:0.7, roughness:0.25, envMapIntensity:1.0}));
+daisTop.position.y = 0.035; daisTop.receiveShadow = true; dais.add(daisTop);
+const daisRing = new THREE.Mesh(new THREE.TorusGeometry(3.47, 0.022, 10, 90),
+  new THREE.MeshBasicMaterial({color:0xffb000}));
+daisRing.rotation.x = Math.PI/2; daisRing.position.y = 0.075; dais.add(daisRing);
+
+/* ============================ 5. GEOMETRY HELPERS ============================ */
+// Side-profile extrusion: profile points given as [zWorld, yWorld]; extruded
+// across width (X) and centered. Holes optional: [{z,y,r}] circles.
+function profileExtrude(pts, depth, opts={}){
+  const bevel = opts.bevel !== undefined ? opts.bevel : 0.045;
+  const s = new THREE.Shape();
+  const seg = opts.curveSeg || 24;
+  const build = (path, list)=>{
+    path.moveTo(list[0][0], list[0][1]);
+    for(let i=1;i<list.length;i++){
+      const p = list[i];
+      if(p.length === 2){ path.lineTo(p[0], p[1]); }
+      else { path.quadraticCurveTo(p[0],p[1],p[2],p[3]); } // ctrl, end
+    }
+    path.closePath();
+  };
+  build(s, pts);
+  if(opts.holes){
+    opts.holes.forEach(h=>{
+      const hole = new THREE.Path();
+      hole.absarc(h.z, h.y, h.r, 0, Math.PI*2, true);
+      s.holes.push(hole);
+    });
+  }
+  const geo = new THREE.ExtrudeGeometry(s, {
+    depth: depth - bevel*2, bevelEnabled: bevel>0,
+    bevelThickness: bevel, bevelSize: bevel, bevelSegments: opts.bevelSeg||3,
+    curveSegments: seg
+  });
+  geo.rotateY(-Math.PI/2);          // shape.x -> world z ; extrusion -> world x
+  geo.computeBoundingBox();
+  geo.translate(-(geo.boundingBox.min.x+geo.boundingBox.max.x)/2, 0, 0);
+  geo.computeVertexNormals();
+  return geo;
+}
+// Horizontal slab extrusion: points as [xWorld, zWorld]; extruded in Y.
+function slabExtrude(pts, thickness, opts={}){
+  const bevel = opts.bevel !== undefined ? opts.bevel : 0.02;
+  const s = new THREE.Shape();
+  s.moveTo(pts[0][0], -pts[0][1]);
+  for(let i=1;i<pts.length;i++){
+    const p = pts[i];
+    if(p.length === 2) s.lineTo(p[0], -p[1]);
+    else s.quadraticCurveTo(p[0], -p[1], p[2], -p[3]);
+  }
+  s.closePath();
+  const geo = new THREE.ExtrudeGeometry(s, {
+    depth: thickness - bevel*2, bevelEnabled: bevel>0,
+    bevelThickness: bevel, bevelSize: bevel, bevelSegments: 2,
+    curveSegments: opts.curveSeg || 20
+  });
+  geo.rotateX(-Math.PI/2);          // shape.y -> world -z -> z ; extrusion -> +y
+  geo.computeBoundingBox();
+  geo.translate(0, -(geo.boundingBox.min.y+geo.boundingBox.max.y)/2, 0);
+  geo.computeVertexNormals();
+  return geo;
+}
+function box(w,h,d,mat,x=0,y=0,z=0,parent=null){
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat);
+  m.position.set(x,y,z);
+  if(parent) parent.add(m);
+  return m;
+}
+function cyl(rt,rb,h,seg,mat,x=0,y=0,z=0,parent=null){
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg), mat);
+  m.position.set(x,y,z);
+  if(parent) parent.add(m);
+  return m;
+}
+function tag(mesh, name){ mesh.userData.hotspot = name; return mesh; }
+
+/* ============================ 6. PROCEDURAL CANVAS TEXTURES ============================ */
+function makeCanvas(w,h){ const c=document.createElement('canvas'); c.width=w; c.height=h; return [c, c.getContext('2d')]; }
+
+// --- tire tread band (u = around circumference, v = along axle) ---
+function treadTexture(){
+  const [c,g] = makeCanvas(512,128);
+  g.fillStyle = '#141416'; g.fillRect(0,0,512,128);
+  for(let i=0;i<512;i+=32){ // lateral block sipes
+    g.fillStyle = i%64===0 ? '#1d1d20' : '#101012';
+    g.fillRect(i,0,30,128);
+  }
+  g.fillStyle = '#0a0a0c';
+  [28,58,88].forEach(y=>g.fillRect(0,y,512,7));      // 4 circumferential grooves
+  g.fillStyle = 'rgba(255,255,255,0.05)';
+  for(let i=0;i<512;i+=16) g.fillRect(i,0,2,128);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(5,1);
+  return t;
+}
+// --- sidewall lettering ring ---
+function sidewallTexture(){
+  const [c,g] = makeCanvas(1024,64);
+  g.fillStyle = '#101012'; g.fillRect(0,0,1024,64);
+  g.font = 'bold 30px Georgia, serif'; g.textBaseline = 'middle';
+  const words = ['GOODYEAR','EAGLE','VR50','GATORBACK'];
+  for(let rep=0;rep<2;rep++){
+    words.forEach((w,i)=>{
+      g.save();
+      const x = rep*512 + i*128 + 10;
+      g.translate(x, 32);
+      g.fillStyle = i===3 ? '#c8c8cc' : '#b9b9be';
+      g.fillText(w, 0, 0);
+      g.restore();
+    });
+  }
+  g.strokeStyle = 'rgba(200,200,205,0.5)'; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(0,8); g.lineTo(1024,8); g.moveTo(0,56); g.lineTo(1024,56); g.stroke();
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = THREE.RepeatWrapping;
+  return t;
+}
+// --- CORVETTE rear fascia lettering ---
+function corvetteLetterTexture(){
+  const [c,g] = makeCanvas(512,96);
+  g.clearRect(0,0,512,96);
+  g.font = 'bold 52px Georgia, serif';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = '#d8dde4';
+  const word = 'CORVETTE';
+  const spacing = 56;
+  const startX = 256 - (word.length-1)*spacing/2;
+  for(let i=0;i<word.length;i++) g.fillText(word[i], startX + i*spacing, 50);
+  g.strokeStyle = 'rgba(255,255,255,0.35)'; g.lineWidth = 1;
+  g.strokeText('',0,0);
+  const t = new THREE.CanvasTexture(c);
+  return t;
+}
+// --- leather grain (used as map, tinted by material color) ---
+function leatherTexture(){
+  const [c,g] = makeCanvas(256,256);
+  g.fillStyle = '#b9b9b9'; g.fillRect(0,0,256,256);
+  for(let i=0;i<5200;i++){
+    const x = Math.random()*256, y = Math.random()*256, r = Math.random()*1.7+0.3;
+    const v = 150 + Math.random()*105|0;
+    g.fillStyle = `rgba(${v},${v},${v},0.5)`;
+    g.beginPath(); g.arc(x,y,r,0,Math.PI*2); g.fill();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3,3);
+  return t;
+}
+// --- brushed aluminum / cast texture for engine ---
+function castTexture(base, streak){
+  const [c,g] = makeCanvas(256,256);
+  g.fillStyle = base; g.fillRect(0,0,256,256);
+  for(let i=0;i<900;i++){
+    g.strokeStyle = `rgba(${streak},${(Math.random()*0.16).toFixed(2)})`;
+    const y = Math.random()*256;
+    g.beginPath(); g.moveTo(0,y); g.lineTo(256, y + (Math.random()*8-4)); g.stroke();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+
+/* ============================ 7. MATERIALS ============================ */
+const MAT = {};
+MAT.paint = new THREE.MeshPhysicalMaterial({
+  color:0xc01017, metalness:0.35, roughness:0.28,
+  clearcoat:1.0, clearcoatRoughness:0.06, envMapIntensity:1.5 });
+MAT.glass = new THREE.MeshPhysicalMaterial({
+  color:0x18242e, metalness:0.1, roughness:0.04, transparent:true, opacity:0.42,
+  envMapIntensity:2.4, side:THREE.DoubleSide });
+MAT.rubber = new THREE.MeshStandardMaterial({color:0x0c0d0f, metalness:0.05, roughness:0.92});
+MAT.blackTrim = new THREE.MeshStandardMaterial({color:0x101114, metalness:0.3, roughness:0.55});
+MAT.chrome = new THREE.MeshStandardMaterial({color:0xf2f5f8, metalness:1.0, roughness:0.07, envMapIntensity:1.6});
+MAT.satinAlloy = new THREE.MeshStandardMaterial({color:0xc4c9d0, metalness:0.95, roughness:0.3, envMapIntensity:1.2});
+MAT.darkMetal = new THREE.MeshStandardMaterial({color:0x23262c, metalness:0.85, roughness:0.45});
+MAT.iron = new THREE.MeshStandardMaterial({color:0x4a4e55, metalness:0.75, roughness:0.55, map:castTexture('#4a4e55','20,22,26')});
+MAT.alu = new THREE.MeshStandardMaterial({color:0x9aa0a8, metalness:0.9, roughness:0.38, map:castTexture('#9aa0a8','40,44,50')});
+MAT.aluBright = new THREE.MeshStandardMaterial({color:0xb9bec6, metalness:0.92, roughness:0.28, envMapIntensity:1.3});
+MAT.leather = new THREE.MeshStandardMaterial({color:0x3a3a3e, metalness:0.05, roughness:0.75, map:leatherTexture()});
+MAT.carpet = new THREE.MeshStandardMaterial({color:0x191a1e, metalness:0.0, roughness:1.0});
+MAT.tire = new THREE.MeshStandardMaterial({color:0x151517, metalness:0.0, roughness:0.95});
+MAT.tread = new THREE.MeshStandardMaterial({map:treadTexture(), metalness:0.0, roughness:0.95});
+MAT.sidewall = new THREE.MeshStandardMaterial({map:sidewallTexture(), metalness:0.0, roughness:0.9});
+MAT.tailLens = new THREE.MeshStandardMaterial({color:0x8a0f0f, emissive:0xd41414, emissiveIntensity:0.55, metalness:0.2, roughness:0.25});
+MAT.amberLens = new THREE.MeshStandardMaterial({color:0xb06a10, emissive:0xff9a00, emissiveIntensity:0.4, metalness:0.2, roughness:0.3});
+MAT.headLens = new THREE.MeshPhysicalMaterial({color:0xdfe8ee, metalness:0.1, roughness:0.08, transparent:true, opacity:0.55, envMapIntensity:2.0});
+MAT.hose = new THREE.MeshStandardMaterial({color:0x141518, metalness:0.1, roughness:0.85});
+MAT.copper = new THREE.MeshStandardMaterial({color:0x8a5a2a, metalness:0.9, roughness:0.4});
+MAT.belt = new THREE.MeshStandardMaterial({color:0x1a1a1c, roughness:0.9});
+
+/* ============================ 8. FACTORY COLOR / TRIM DATA ============================ */
+const PAINTS = [
+  {name:'BRIGHT RED',            hex:0xc01017},
+  {name:'SILVER METALLIC',       hex:0xb9bec6},
+  {name:'BLACK',                 hex:0x0b0b0e},
+  {name:'LIGHT BRONZE METALLIC', hex:0xa5825a},
+  {name:'MEDIUM GRAY METALLIC',  hex:0x6e747c},
+  {name:'GOLD METALLIC',         hex:0xb99545},
+];
+const TRIMS = [
+  {name:'GRAPHITE LEATHER', hex:0x3a3a3e},
+  {name:'SADDLE LEATHER',   hex:0x8a5a2c},
+  {name:'CARMINE RED LEATHER', hex:0x7c1622},
+];
+
+/* ============================ 9. LCD DIGITAL DASH CANVAS ============================ */
+const [dashCanvas, dashCtx] = makeCanvas(1024, 512);
+const dashTexture = new THREE.CanvasTexture(dashCanvas);
+dashTexture.minFilter = THREE.LinearFilter;
+MAT.lcd = new THREE.MeshBasicMaterial({map:dashTexture, toneMapped:false});
+
+const DASH = {rpm:0, speed:0, fuel:0.82, oil:0.7, cool:0.45, on:false, sweep:0};
+function drawDash(){
+  const g = dashCtx, W = 1024, H = 512;
+  g.fillStyle = '#060a05'; g.fillRect(0,0,W,H);
+  g.fillStyle = 'rgba(57,255,106,0.05)';
+  for(let y=0;y<H;y+=4) g.fillRect(0,y,W,1);
+  if(!DASH.on){
+    g.fillStyle = '#123317'; g.font = 'bold 40px "Courier New",monospace';
+    g.textAlign='center'; g.fillText('— CLUSTER OFF —', W/2, H/2);
+    dashTexture.needsUpdate = true; return;
+  }
+  g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+  // header
+  g.fillStyle = '#39ff6a'; g.font = 'bold 26px "Courier New",monospace';
+  g.fillText('CHEVROLET  L83  CROSS-FIRE  INJECTION', 30, 44);
+  g.fillStyle = '#ff9a00'; g.font = 'bold 20px "Courier New",monospace';
+  g.fillText('MICROPROCESSOR  CONTROLLED', 660, 44);
+  g.strokeStyle = '#1d5c2a'; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(20,58); g.lineTo(W-20,58); g.stroke();
+  // --- bar-graph tachometer (36 segments) ---
+  const segs = 36, x0 = 34, y0 = 108, sw = 24, sh = 74, gap = 3;
+  const lit = Math.round((DASH.rpm/6500)*segs);
+  for(let i=0;i<segs;i++){
+    const col = i<22 ? '#39ff6a' : (i<30 ? '#ff9a00' : '#ff2a1a');
+    const dim = i<22 ? '#0d2c14' : (i<30 ? '#2c1d05' : '#2c0805');
+    g.fillStyle = i<lit ? col : dim;
+    if(i<lit){ g.shadowColor = col; g.shadowBlur = 12; } else g.shadowBlur = 0;
+    g.fillRect(x0 + i*(sw+gap), y0, sw, sh);
+  }
+  g.shadowBlur = 0;
+  g.fillStyle = '#39ff6a'; g.font = 'bold 22px "Courier New",monospace';
+  g.fillText('RPM x100', x0, y0+sh+30);
+  g.fillStyle = '#ff2a1a'; g.fillText('REDLINE 5500', x0+560, y0+sh+30);
+  // --- digital speedometer ---
+  g.fillStyle = '#0d2c14'; g.font = 'bold 150px "Courier New",monospace';
+  const sp = String(Math.round(DASH.speed)).padStart(3,' ');
+  g.fillText(sp, 300, 380);
+  g.fillStyle = '#39ff6a'; g.shadowColor='#39ff6a'; g.shadowBlur=18;
+  g.fillText(sp, 300, 380); g.shadowBlur=0;
+  g.font = 'bold 34px "Courier New",monospace';
+  g.fillText('MPH', 620, 380);
+  g.font = 'bold 24px "Courier New",monospace'; g.fillStyle = '#ff9a00';
+  g.fillText(' odom 000184 ', 320, 430);
+  // --- right-hand bar columns: FUEL / OIL / COOLANT ---
+  const cols = [
+    {label:'FUEL', v:DASH.fuel, col:'#39ff6a', dim:'#0d2c14', x:730},
+    {label:'OIL',  v:DASH.oil,  col:'#39ff6a', dim:'#0d2c14', x:830},
+    {label:'COOL', v:DASH.cool, col:DASH.cool>0.75?'#ff2a1a':'#39ff6a', dim:'#0d2c14', x:930},
+  ];
+  cols.forEach(c=>{
+    const n = 8, filled = Math.round(c.v*n);
+    for(let i=0;i<n;i++){
+      const on = i < filled;
+      g.fillStyle = on ? (c.col==='#39ff6a'&&i>=6?'#ff9a00':c.col) : c.dim;
+      g.fillRect(c.x, 120 + (n-1-i)*36, 62, 28);
+    }
+    g.fillStyle = '#39ff6a'; g.font = 'bold 22px "Courier New",monospace';
+    g.fillText(c.label, c.x, 430);
+  });
+  g.strokeStyle = '#1d5c2a';
+  g.strokeRect(712, 96, 300, 356);
+  // bottom status line
+  g.fillStyle = '#ff9a00'; g.font = 'bold 22px "Courier New",monospace';
+  const rpmS = String(Math.round(DASH.rpm)).padStart(4,'0');
+  g.fillText('TACH '+rpmS+'   ODOM 000184   MODE: SHOWROOM DEMO', 30, 486);
+  dashTexture.needsUpdate = true;
+}
+drawDash();
+
+/* ============================ 10. CAR ROOT ============================ */
+const carGroup = new THREE.Group();
+carGroup.position.y = 0.07;            // sits on the dais
+dais.add(carGroup);
+
+function pm(geo, mat, parent, x=0, y=0, z=0){
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set(x,y,z);
+  m.castShadow = true; m.receiveShadow = true;
+  if(parent) parent.add(m);
+  return m;
+}
+
+// Key proportions (meters, local to carGroup, +Z = nose)
+const CZ = {
+  noseZ:2.30, tailZ:-2.30, halfW:0.99,
+  frontAxle:1.30, rearAxle:-1.32, wheelX:0.84, wheelR:0.335,
+  sillY:0.30, beltY:0.92, cowlZ:0.52, cowlY:0.95, roofY:1.14
+};
+
+/* ---------- 10a. Floor pan / tub ---------- */
+function footprint(inset=0){
+  // closed plan-view outline (x,z), clockwise from nose center
+  const half = [
+    [0, 2.31],[0.62, 2.24],[0.88, 2.00],[0.98, 1.45],[0.99, 0.60],
+    [0.99,-0.90],[0.96,-1.60],[0.86,-2.05],[0.58,-2.28],[0,-2.32]
+  ].map(p=> p[0]===0 ? p : [p[0]-inset*Math.sign(p[0]), p[1]]);
+  const pts = half.slice();
+  for(let i=half.length-2;i>=1;i--) pts.push([-half[i][0], half[i][1]]);
+  return pts;
+}
+const floorPan = pm(slabExtrude(footprint(0.10), 0.20, {bevel:0.03}), MAT.darkMetal, carGroup, 0, 0.18, 0);
+tag(floorPan,'body');
+// underbody shield
+pm(new THREE.BoxGeometry(1.86, 0.08, 4.3), MAT.blackTrim, carGroup, 0, 0.10, 0);
+
+/* ---------- 10b. Rocker sills (door openings sit above these) ---------- */
+[-1,1].forEach(s=>{
+  const sill = pm(new THREE.BoxGeometry(0.13, 0.24, 1.52), MAT.paint, carGroup, s*0.925, 0.42, -0.13);
+  tag(sill,'body');
+  // bright sill plate edge
+  pm(new THREE.BoxGeometry(0.135, 0.03, 1.40), MAT.blackTrim, carGroup, s*0.928, 0.545, -0.13);
+});
+
+/* ---------- 10c. Front fascia / valance (lower nose, static) ---------- */
+const noseValance = pm(profileExtrude([
+  [2.32,0.16],[2.34,0.44],[2.30,0.60],[2.10,0.66],[1.92,0.62],[1.92,0.16]
+], 1.90, {bevel:0.05}), MAT.paint, carGroup, 0, 0, 0);
+tag(noseValance,'body');
+// black air dam + splitter
+pm(new THREE.BoxGeometry(1.80, 0.14, 0.30), MAT.blackTrim, carGroup, 0, 0.13, 2.22);
+pm(new THREE.BoxGeometry(1.60, 0.03, 0.34), MAT.rubber, carGroup, 0, 0.065, 2.24);
+// recessed center air intake with slats
+pm(new THREE.BoxGeometry(0.86, 0.20, 0.10), MAT.blackTrim, carGroup, 0, 0.36, 2.28);
+for(let i=0;i<3;i++) pm(new THREE.BoxGeometry(0.80, 0.022, 0.115), MAT.darkMetal, carGroup, 0, 0.30+i*0.055, 2.285);
+// recessed front turn signals / fog lamps
+[-1,1].forEach(s=>{
+  pm(new THREE.BoxGeometry(0.30, 0.13, 0.12), MAT.blackTrim, carGroup, s*0.62, 0.40, 2.26);
+  const lens = pm(new THREE.BoxGeometry(0.24, 0.09, 0.03), MAT.amberLens, carGroup, s*0.62, 0.40, 2.315);
+  tag(lens,'lights');
+});
+// front license plate recess + chrome surround
+pm(new THREE.BoxGeometry(0.42, 0.14, 0.02), MAT.chrome, carGroup, 0, 0.22, 2.335);
+pm(new THREE.BoxGeometry(0.38, 0.11, 0.025), MAT.blackTrim, carGroup, 0, 0.22, 2.342);
+
+/* ---------- 10d. Inner front wheel-well liners ---------- */
+[-1,1].forEach(s=>{
+  const liner = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.47, 0.47, 0.30, 20, 1, true, Math.PI*0.05, Math.PI*0.95),
+    new THREE.MeshStandardMaterial({color:0x0a0a0c, roughness:1, side:THREE.DoubleSide}));
+  liner.rotation.z = Math.PI/2;
+  liner.position.set(s*0.80, CZ.wheelR, CZ.frontAxle);
+  carGroup.add(liner);
+});
+
+/* ---------- 10e. Rear body: deck, quarters, bulkhead, cargo bay ---------- */
+// rear deck top (behind hatch)
+pm(slabExtrude([[-0.97,-1.28],[0.97,-1.28],[0.95,-1.95],[0.80,-2.26],[-0.80,-2.26],[-0.95,-1.95]], 0.10, {bevel:0.035}),
+   MAT.paint, carGroup, 0, 0.87, 0);
+// quarter side panels (thin, with wheel arch cut into the lower edge)
+[-1,1].forEach(s=>{
+  const q = pm(profileExtrude([
+    [-2.28,0.88],[-2.30,0.40],[-2.26,0.20],[-1.80,0.20],
+    [-1.32,0.94,-0.86,0.20],           // wheel arch (quadratic)
+    [-0.86,0.18],[-0.86,0.93],[-1.60,0.92]
+  ], 0.17, {bevel:0.03}), MAT.paint, carGroup, s*0.905, 0, 0);
+  tag(q,'body');
+  // quarter glass lower vent trim
+  pm(new THREE.BoxGeometry(0.02, 0.05, 0.5), MAT.blackTrim, carGroup, s*0.995, 0.86, -1.05);
+});
+// rear bulkhead (cargo bay front wall) + cargo floor
+pm(new THREE.BoxGeometry(1.72, 0.62, 0.10), MAT.carpet, carGroup, 0, 0.62, -1.26);
+pm(slabExtrude([[-0.85,-1.32],[0.85,-1.32],[0.82,-2.20],[-0.82,-2.20]], 0.06, {bevel:0.02}),
+   MAT.carpet, carGroup, 0, 0.34, 0);
+// cargo bay side liners
+[-1,1].forEach(s=> pm(new THREE.BoxGeometry(0.06, 0.5, 0.9), MAT.carpet, carGroup, s*0.84, 0.6, -1.75));
+// rear suspension cover hump
+pm(new THREE.BoxGeometry(0.9, 0.16, 0.7), MAT.darkMetal, carGroup, 0, 0.30, -1.7);
+
+/* ---------- 10f. Tail panel, taillights, lettering, exhaust ---------- */
+const tailPanel = pm(profileExtrude([
+  [-2.24,0.90],[-2.31,0.86],[-2.33,0.30],[-2.28,0.24],[-2.20,0.24],[-2.20,0.90]
+], 1.86, {bevel:0.04}), MAT.paint, carGroup, 0, 0, 0);
+tag(tailPanel,'body');
+// black taillight surround panel
+pm(new THREE.BoxGeometry(1.72, 0.30, 0.05), MAT.blackTrim, carGroup, 0, 0.72, -2.315);
+[-1,1].forEach(s=>{
+  [0.40, 0.72].forEach(off=>{
+    const ring = pm(new THREE.TorusGeometry(0.105, 0.018, 10, 26), MAT.chrome, carGroup, s*off, 0.72, -2.335);
+    ring.castShadow = false;
+    const lens = pm(new THREE.CylinderGeometry(0.10, 0.10, 0.05, 24), MAT.tailLens, carGroup, s*off, 0.72, -2.33);
+    lens.rotation.x = Math.PI/2;
+    tag(lens,'rear');
+  });
+});
+// CORVETTE fascia lettering
+const letterPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 0.19),
+  new THREE.MeshBasicMaterial({map:corvetteLetterTexture(), transparent:true, toneMapped:false}));
+letterPlane.position.set(0, 0.47, -2.335);
+letterPlane.rotation.y = Math.PI;
+carGroup.add(letterPlane);
+// rear bumper valance + quad exhaust tips
+pm(new THREE.BoxGeometry(1.80, 0.16, 0.16), MAT.blackTrim, carGroup, 0, 0.18, -2.26);
+[-1,1].forEach(s=>{
+  [0.26, 0.44].forEach(off=>{
+    const tip = pm(new THREE.CylinderGeometry(0.055, 0.062, 0.24, 18), MAT.chrome, carGroup, s*off, 0.17, -2.32);
+    tip.rotation.x = Math.PI/2;
+    tag(tip,'engine');
+    const inner = pm(new THREE.CylinderGeometry(0.042, 0.042, 0.25, 16),
+      new THREE.MeshBasicMaterial({color:0x050505}), carGroup, s*off, 0.17, -2.325);
+    inner.rotation.x = Math.PI/2;
+  });
+});
+
+/* ---------- 10g. Wrap-around black rubber beltline bumper molding ---------- */
+function moldingTube(points, r=0.036){
+  const curve = new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(p[0],p[1],p[2])));
+  const geo = new THREE.TubeGeometry(curve, 64, r, 10, false);
+  const m = new THREE.Mesh(geo, MAT.rubber);
+  m.castShadow = true;
+  carGroup.add(m);
+  return m;
+}
+// front wrap (nose center around each flank to the door cut)
+[1,-1].forEach(dir=>{
+  const s = dir;
+  moldingTube([
+    [0, 0.545, 2.365],
+    [s*0.42, 0.62, 2.36],
+    [s*0.78, 0.74, 2.24],
+    [s*0.95, 0.85, 1.92],
+    [s*0.995, 0.905, 1.30],
+    [s*0.995, 0.925, 0.64]
+  ]);
+});
+// rear wrap (door cut around tail)
+[1,-1].forEach(s=>{
+  moldingTube([
+    [s*0.995, 0.925, -0.90],
+    [s*0.985, 0.925, -1.45],
+    [s*0.94, 0.905, -1.95],
+    [s*0.78, 0.875, -2.24],
+    [s*0.35, 0.855, -2.345],
+    [0, 0.85, -2.355]
+  ]);
+});
+// tail bumper molding across the back
+moldingTube([[-0.35,0.855,-2.345],[0,0.85,-2.36],[0.35,0.855,-2.345]], 0.036);
+
+/* ---------- 10h. Side fender gill louvers (rear quarter, static body) ---------- */
+[-1,1].forEach(s=>{
+  for(let i=0;i<3;i++){
+    const gill = pm(new THREE.BoxGeometry(0.03, 0.05, 0.20), MAT.blackTrim,
+      carGroup, s*0.985, 0.66 - i*0.085, -0.98 + i*0.03);
+    gill.rotation.x = 0.35;
+  }
+});
+
+/* ============================ 11. ARTICULATED ASSEMBLIES ============================
+   Each pivot Group sits exactly at its real-world hinge; a child "container"
+   is offset by -hinge so meshes can be authored in car coordinates.          */
+function makePivot(parent, hx, hy, hz){
+  const pivot = new THREE.Group();
+  pivot.position.set(hx, hy, hz);
+  const container = new THREE.Group();
+  container.position.set(-hx, -hy, -hz);
+  pivot.add(container);
+  parent.add(pivot);
+  return {pivot, container};
+}
+
+/* ---------- 11a. Forward-tilting clamshell hood (nose hinge) ---------- */
+const hood = makePivot(carGroup, 0, 0.60, 2.28);
+// center hood wedge (spans between the fender flanks)
+const hoodCenter = pm(profileExtrude([
+  [2.31,0.62],[1.45,0.90,0.52,0.98],       // sloped top (quadratic)
+  [0.52,0.55],[2.31,0.55]
+], 1.58, {bevel:0.05}), MAT.paint, hood.container);
+tag(hoodCenter,'hood');
+// fender flanks with wheel-arch cutouts
+[-1,1].forEach(s=>{
+  const flank = pm(profileExtrude([
+    [2.30,0.52],[1.76,0.52],
+    [1.30,0.96,0.84,0.52],                 // wheel arch (quadratic)
+    [0.55,0.52],[0.55,0.97],
+    [1.35,0.96,1.90,0.88],                 // fender top (quadratic)
+    [2.20,0.80,2.31,0.66]
+  ], 0.20, {bevel:0.025}), MAT.paint, hood.container, s*0.89, 0, 0);
+  tag(flank,'hood');
+  // side fender gill louvers on the clamshell
+  for(let i=0;i<3;i++){
+    const gill = pm(new THREE.BoxGeometry(0.025, 0.045, 0.19), MAT.blackTrim,
+      hood.container, s*0.995, 0.74 - i*0.075, 0.70 + i*0.025);
+    gill.rotation.x = 0.4;
+  }
+  // headlamp well surround (fixed part of the fender top)
+  pm(new THREE.BoxGeometry(0.44, 0.02, 0.40), MAT.blackTrim, hood.container, s*0.55, 0.715, 2.00);
+});
+// nose top cap joining hood + flanks
+pm(slabExtrude([[-0.99,2.24],[0.99,2.24],[0.90,2.33],[-0.90,2.33]], 0.06, {bevel:0.02}),
+   MAT.paint, hood.container, 0, 0.585, 0);
+tag(hoodCenter,'hood');
+
+/* ---------- 11b. Pop-up headlamps (front-hinged drawbridge doors) ---------- */
+const headlightState = {open:false, beams:false};
+const headlightPivots = [];
+[-1,1].forEach(s=>{
+  const hl = makePivot(hood.container, s*0.55, 0.735, 2.19);
+  // door: body-color top, lens set into a recessed well on its top face
+  const door = pm(new THREE.BoxGeometry(0.40, 0.10, 0.36), MAT.paint, hl.container, s*0.55, 0.70, 2.01);
+  tag(door,'lights');
+  // recessed well interior (dark) so the lens reads as inset when closed
+  pm(new THREE.BoxGeometry(0.34, 0.02, 0.30), MAT.blackTrim, hl.container, s*0.55, 0.752, 2.01);
+  // rectangular sealed-beam halogen lens + twin reflectors
+  const lens = pm(new THREE.BoxGeometry(0.32, 0.022, 0.28), MAT.headLens, hl.container, s*0.55, 0.762, 2.01);
+  tag(lens,'lights');
+  [-0.08, 0.08].forEach(off=>{
+    const ring = pm(new THREE.TorusGeometry(0.055, 0.012, 8, 20), MAT.chrome, hl.container, s*0.55+off, 0.772, 2.01);
+    ring.rotation.x = Math.PI/2;
+    const bulb = pm(new THREE.CylinderGeometry(0.05, 0.05, 0.02, 16),
+      new THREE.MeshStandardMaterial({color:0xfff6e0, emissive:0xfff2cc, emissiveIntensity:0.0, roughness:0.2}),
+      hl.container, s*0.55+off, 0.774, 2.01);
+    bulb.userData.isBulb = true;
+  });
+  // actual SpotLight beams (intensity driven by state)
+  const spot = new THREE.SpotLight(0xfff4d6, 0.0, 26, Math.PI/7, 0.5, 1.4);
+  spot.position.set(s*0.55, 0.80, 2.01);
+  spot.target.position.set(s*0.55, 0.45, 8.0);
+  hl.container.add(spot); hl.container.add(spot.target);
+  spot.visible = false;
+  headlightPivots.push({pivot:hl.pivot, side:s, spot, bulbs:[]});
+  hl.container.traverse(o=>{ if(o.userData && o.userData.isBulb) headlightPivots[headlightPivots.length-1].bulbs.push(o); });
+});
+
+/* ---------- 11c. Windshield + A-pillars (static greenhouse frame) ---------- */
+const wsAngle = Math.atan2(0.19, 0.52);
+const windshield = pm(new THREE.BoxGeometry(1.52, 0.035, 0.565), MAT.glass, carGroup, 0, 1.045, 0.275);
+windshield.rotation.x = wsAngle;
+tag(windshield,'cockpit');
+[-1,1].forEach(s=>{
+  const pillar = pm(new THREE.BoxGeometry(0.07, 0.05, 0.60), MAT.blackTrim, carGroup, s*0.775, 1.045, 0.275);
+  pillar.rotation.x = wsAngle;
+  // roof rail
+  pm(new THREE.BoxGeometry(0.16, 0.09, 0.52), MAT.paint, carGroup, s*0.90, 1.10, -0.20);
+});
+// header bar over the targa opening (hatch hinge line)
+pm(new THREE.BoxGeometry(1.80, 0.08, 0.10), MAT.paint, carGroup, 0, 1.115, -0.455);
+// cowl vent grille
+pm(new THREE.BoxGeometry(1.30, 0.02, 0.14), MAT.blackTrim, carGroup, 0, 0.955, 0.46);
+
+/* ---------- 11d. Removable targa roof panel (scales away when stowed) ---------- */
+const targa = makePivot(carGroup, 0, 1.13, -0.21);
+const targaVis = new THREE.Group();          // scaled around panel center for the stow trick
+targaVis.position.set(0, 1.13, -0.21);
+targa.container.add(targaVis);
+// panel authored relative to (0, 1.13, -0.21)
+const targaPanel = pm(slabExtrude([
+  [-0.80,0.21],[0.80,0.21],[0.82,-0.19],[-0.82,-0.19]
+], 0.055, {bevel:0.02}), MAT.paint, targaVis, 0, -0.015, 0);
+tag(targaPanel,'targa');
+// rubber trim + center bows strips
+[-1,1].forEach(s=>{
+  pm(new THREE.BoxGeometry(0.035, 0.065, 0.42), MAT.rubber, targaVis, s*0.80, 0.01, 0.01);
+  pm(new THREE.BoxGeometry(0.05, 0.02, 0.40), MAT.blackTrim, targaVis, s*0.34, 0.045, 0.01);
+});
+pm(new THREE.BoxGeometry(1.62, 0.06, 0.035), MAT.rubber, targaVis, 0, 0.01, 0.215);
+
+/* ---------- 11e. Rear glass fastback hatch (roof-hinge, gas struts) ---------- */
+const hatch = makePivot(carGroup, 0, 1.135, -0.47);
+// compound-curved panoramic glass: parametric crown patch, header -> deck lip
+function buildHatchGlass(){
+  const NU = 26, NV = 14, pos = [], uvs = [], idx = [];
+  for(let j=0;j<=NV;j++){
+    const v = j/NV;
+    for(let i=0;i<=NU;i++){
+      const u = i/NU;
+      const x = (u-0.5)*1.58;
+      const z = -0.47 - v*0.775;
+      const crown = 0.07*Math.sin(Math.PI*u)*(1-0.35*v) + 0.05*Math.sin(Math.PI*v);
+      pos.push(x, 1.115 - v*0.215 + crown, z);
+      uvs.push(u, v);
+    }
+  }
+  for(let j=0;j<NV;j++) for(let i=0;i<NU;i++){
+    const a=j*(NU+1)+i, b=a+1, c=a+NU+1, d=c+1;
+    idx.push(a,c,b, b,c,d);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos,3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs,2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+const hatchGlass = new THREE.Mesh(buildHatchGlass(), MAT.glass);
+hatch.container.add(hatchGlass);
+tag(hatchGlass,'hatch');
+// surround frame + spoiler lip + side rails
+const frameMat = MAT.blackTrim;
+pm(new THREE.BoxGeometry(1.62, 0.04, 0.05), frameMat, hatch.container, 0, 1.125, -0.475);
+pm(new THREE.BoxGeometry(1.50, 0.05, 0.26), MAT.paint, hatch.container, 0, 0.965, -1.31); // spoiler/deck lip
+[-1,1].forEach(s=>{
+  const rail = pm(new THREE.BoxGeometry(0.05, 0.045, 0.88), frameMat, hatch.container, s*0.79, 1.01, -0.86);
+  rail.rotation.x = 0.27;
+});
+// gas struts
+[-1,1].forEach(s=>{
+  const strut = pm(new THREE.CylinderGeometry(0.018, 0.018, 0.42, 10), MAT.chrome, hatch.container, s*0.62, 0.95, -0.72);
+  strut.rotation.x = 0.9;
+});
+
+/* ---------- 11f. Driver & passenger doors (front-hinged) ---------- */
+function doorGeometry(){
+  const s = new THREE.Shape();
+  s.moveTo(0.60,0.33); s.lineTo(-0.88,0.31); s.lineTo(-0.86,0.915); s.lineTo(0.60,0.945);
+  s.closePath();
+  const hole = new THREE.Path();
+  hole.moveTo(0.44,0.655); hole.lineTo(-0.62,0.635); hole.lineTo(-0.60,0.895); hole.lineTo(0.46,0.915);
+  hole.closePath();
+  s.holes.push(hole);
+  const geo = new THREE.ExtrudeGeometry(s, {depth:0.075, bevelEnabled:true,
+    bevelThickness:0.014, bevelSize:0.014, bevelSegments:2, curveSegments:8});
+  geo.rotateY(-Math.PI/2);
+  geo.computeBoundingBox();
+  geo.translate(-(geo.boundingBox.min.x+geo.boundingBox.max.x)/2, 0, 0);
+  geo.computeVertexNormals();
+  return geo;
+}
+const doors = {};
+[-1,1].forEach(s=>{
+  const d = makePivot(carGroup, s*0.965, 0, 0.60);
+  const skin = pm(doorGeometry(), MAT.paint, d.container, s*0.94, 0, 0);
+  tag(skin,'door');
+  // beltline rubber molding segment carried by the door
+  pm(new THREE.BoxGeometry(0.075, 0.05, 1.46), MAT.rubber, d.container, s*0.965, 0.945, -0.14);
+  // frameless glass
+  const glass = pm(new THREE.BoxGeometry(0.02, 0.26, 1.04), MAT.glass, d.container, s*0.94, 0.775, -0.08);
+  tag(glass,'door');
+  pm(new THREE.BoxGeometry(0.03, 0.02, 1.06), MAT.blackTrim, d.container, s*0.945, 0.905, -0.08);
+  // inner door card + armrest + map pocket
+  pm(new THREE.BoxGeometry(0.035, 0.56, 1.40), MAT.carpet, d.container, s*0.885, 0.62, -0.14);
+  const arm = pm(new THREE.BoxGeometry(0.09, 0.07, 0.5), MAT.leather, d.container, s*0.85, 0.66, -0.05);
+  tag(arm,'cockpit');
+  // chrome handle + mirror on driver door
+  pm(new THREE.BoxGeometry(0.03, 0.035, 0.16), MAT.chrome, d.container, s*0.995, 0.80, 0.30);
+  if(s<0){
+    const stalk = pm(new THREE.CylinderGeometry(0.012,0.012,0.14,8), MAT.blackTrim, d.container, s*1.02, 0.93, 0.42);
+    stalk.rotation.z = s*0.5;
+    pm(new THREE.BoxGeometry(0.03, 0.09, 0.16), MAT.blackTrim, d.container, s*1.07, 0.98, 0.42);
+  }
+  doors[s<0?'left':'right'] = d;
+});
+
+/* ============================ 12. ENGINE BAY — L83 5.7L "CROSS-FIRE INJECTION" V8 ============================ */
+function tubeBetween(a, b, r, mat, parent, seg=8){
+  const dir = new THREE.Vector3().subVectors(b, a);
+  const len = dir.length();
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, seg), mat);
+  m.position.copy(a).addScaledVector(dir, 0.5);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), dir.clone().normalize());
+  m.castShadow = true;
+  if(parent) parent.add(m);
+  return m;
+}
+function hose(points, r, mat, parent){
+  const curve = new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(p[0],p[1],p[2])));
+  const m = new THREE.Mesh(new THREE.TubeGeometry(curve, 32, r, 8, false), mat);
+  m.castShadow = true;
+  if(parent) parent.add(m);
+  return m;
+}
+
+const engineVibe = new THREE.Group();      // vibration carrier
+carGroup.add(engineVibe);
+const EG = engineVibe;                      // engine bay root
+const V = (x,y,z)=>new THREE.Vector3(x,y,z);
+
+/* ---------- 12a. Firewall, frame rails, bay liners ---------- */
+pm(new THREE.BoxGeometry(1.78, 0.78, 0.07), MAT.blackTrim, carGroup, 0, 0.62, 0.36);   // firewall
+[-1,1].forEach(s=>{
+  pm(new THREE.BoxGeometry(0.09, 0.12, 1.5), MAT.darkMetal, carGroup, s*0.36, 0.35, 1.15); // frame rails
+  pm(new THREE.BoxGeometry(0.05, 0.30, 0.40), MAT.blackTrim, carGroup, s*0.845, 0.36, 0.72); // bay side liners
+});
+
+/* ---------- 12b. V8 block ---------- */
+const block = pm(new THREE.BoxGeometry(0.60, 0.40, 0.72), MAT.iron, EG, 0, 0.40, 0.76);
+tag(block,'engine');
+pm(new THREE.BoxGeometry(0.50, 0.14, 0.66), MAT.darkMetal, EG, 0, 0.17, 0.76);          // oil pan
+pm(new THREE.BoxGeometry(0.64, 0.30, 0.10), MAT.iron, EG, 0, 0.42, 0.45);               // bell housing
+// cylinder banks (V shape) + finned cast-aluminum valve covers
+[-1,1].forEach(s=>{
+  const bank = new THREE.Group();
+  bank.position.set(s*0.17, 0.56, 0.76);
+  bank.rotation.z = s*0.52;
+  EG.add(bank);
+  pm(new THREE.BoxGeometry(0.20, 0.20, 0.68), MAT.iron, bank, 0, 0, 0);
+  const cover = pm(new THREE.BoxGeometry(0.17, 0.09, 0.66), MAT.alu, bank, s*0.03, 0.135, 0);
+  tag(cover,'engine');
+  for(let i=0;i<6;i++)   // cooling fins
+    pm(new THREE.BoxGeometry(0.185, 0.022, 0.05), MAT.aluBright, bank, s*0.03, 0.19, -0.27+i*0.11);
+  // exhaust header runners merging to a collector
+  for(let i=0;i<4;i++){
+    hose([[s*0.24,0.52,0.50+i*0.17],[s*0.44,0.42,0.52+i*0.17],[s*0.50,0.22,0.60]], 0.026, MAT.copper, EG);
+  }
+  pm(new THREE.CylinderGeometry(0.05,0.05,0.5,10), MAT.copper, EG, s*0.50, 0.18, 0.79)
+    .rotation.x = Math.PI/2;
+});
+
+/* ---------- 12c. Cross-Fire Injection air cleaner + dual throttles/snorkels ---------- */
+const aiBase = pm(new THREE.BoxGeometry(0.52, 0.08, 0.60), MAT.blackTrim, EG, 0, 0.70, 0.76);
+tag(aiBase,'engine');
+const aiLid = pm(new THREE.BoxGeometry(0.56, 0.05, 0.64), MAT.chrome, EG, 0, 0.765, 0.76);
+tag(aiLid,'engine');
+pm(new THREE.BoxGeometry(0.30, 0.02, 0.42), MAT.blackTrim, EG, 0, 0.795, 0.76);  // lid recess detail
+// dual throttle bodies on opposite ends of the V, with curved snorkels
+[-1,1].forEach(s=>{
+  const tb = pm(new THREE.CylinderGeometry(0.07, 0.085, 0.13, 16), MAT.alu, EG, s*0.28, 0.66, 0.76);
+  tb.rotation.z = Math.PI/2;
+  tag(tb,'engine');
+  hose([[s*0.35,0.66,0.76],[s*0.54,0.68,0.95],[s*0.56,0.70,1.20],[s*0.48,0.68,1.40]], 0.05, MAT.blackTrim, EG);
+  const stack = pm(new THREE.CylinderGeometry(0.07, 0.055, 0.09, 16), MAT.chrome, EG, s*0.48, 0.68, 1.44);
+  stack.rotation.x = Math.PI/2 - 0.25;
+  tag(stack,'engine');
+});
+
+/* ---------- 12d. Accessories: alternator, A/C, serpentine belt, pulleys ---------- */
+function pulley(x,y,z,r,w){
+  const p = pm(new THREE.CylinderGeometry(r,r,w,18), MAT.darkMetal, EG, x,y,z);
+  p.rotation.z = Math.PI/2;
+  return p;
+}
+pulley(0.34, 0.30, 1.10, 0.075, 0.05);            // crank
+pulley(0.38, 0.54, 1.06, 0.055, 0.045);           // alternator
+pulley(-0.38, 0.50, 1.08, 0.062, 0.05);           // A/C compressor
+pulley(-0.32, 0.34, 1.12, 0.05, 0.04);            // power steering
+// serpentine belt as a closed loop around the pulleys
+const beltCurve = new THREE.CatmullRomCurve3([
+  V(0.36,0.24,1.10), V(0.40,0.40,1.14), V(0.40,0.58,1.06), V(0.28,0.62,0.92),
+  V(-0.18,0.60,0.94), V(-0.40,0.54,1.08), V(-0.36,0.38,1.14), V(-0.28,0.28,1.14)
+], true);
+const belt = new THREE.Mesh(new THREE.TubeGeometry(beltCurve, 64, 0.016, 6, true), MAT.belt);
+EG.add(belt);
+// alternator + compressor bodies
+const alt = pm(new THREE.CylinderGeometry(0.075,0.075,0.14,16), MAT.alu, EG, 0.38, 0.54, 0.96);
+alt.rotation.z = Math.PI/2; tag(alt,'engine');
+const ac = pm(new THREE.CylinderGeometry(0.085,0.085,0.16,16), MAT.alu, EG, -0.38, 0.50, 0.98);
+ac.rotation.z = Math.PI/2; tag(ac,'engine');
+pm(new THREE.BoxGeometry(0.10,0.16,0.10), MAT.darkMetal, EG, 0.38, 0.44, 1.02);   // brackets
+pm(new THREE.BoxGeometry(0.10,0.16,0.10), MAT.darkMetal, EG, -0.38, 0.40, 1.04);
+
+/* ---------- 12e. Radiator, shroud, fan, hoses ---------- */
+const rad = pm(new THREE.BoxGeometry(1.34, 0.44, 0.09), MAT.darkMetal, carGroup, 0, 0.44, 1.92);
+tag(rad,'engine');
+// radiator fin texture via thin slats
+for(let i=0;i<10;i++) pm(new THREE.BoxGeometry(1.30, 0.02, 0.095), MAT.alu, carGroup, 0, 0.26+i*0.04, 1.92);
+const shroud = pm(new THREE.TorusGeometry(0.22, 0.04, 10, 28), MAT.blackTrim, carGroup, 0, 0.42, 1.83);
+// flexfan
+const fanHub = pm(new THREE.CylinderGeometry(0.05,0.05,0.06,12), MAT.darkMetal, carGroup, 0, 0.42, 1.80);
+fanHub.rotation.x = Math.PI/2;
+const fanGroup = new THREE.Group();
+fanGroup.position.set(0, 0.42, 1.80);
+carGroup.add(fanGroup);
+for(let i=0;i<6;i++){
+  const blade = pm(new THREE.BoxGeometry(0.05, 0.17, 0.015), MAT.blackTrim, fanGroup, 0,0,0);
+  blade.rotation.z = i*Math.PI/3;
+  blade.rotation.y = 0.5;
+  blade.position.set(Math.sin(i*Math.PI/3)*0.13, Math.cos(i*Math.PI/3)*0.13, 0);
+}
+// upper & lower radiator hoses
+hose([[0.26,0.58,1.12],[0.40,0.60,1.55],[0.34,0.56,1.88]], 0.04, MAT.hose, carGroup);
+hose([[-0.20,0.26,1.12],[-0.32,0.24,1.55],[-0.28,0.28,1.88]], 0.04, MAT.hose, carGroup);
+hose([[0.26,0.62,0.55],[0.50,0.58,0.62],[0.55,0.48,0.42]], 0.02, MAT.hose, carGroup); // heater line
+// master cylinder + brake booster on the firewall
+pm(new THREE.CylinderGeometry(0.13,0.13,0.09,18), MAT.darkMetal, carGroup, 0.45, 0.72, 0.38).rotation.x = Math.PI/2;
+pm(new THREE.CylinderGeometry(0.045,0.045,0.22,12), MAT.alu, carGroup, 0.45, 0.72, 0.50).rotation.x = Math.PI/2;
+hose([[0.45,0.66,0.46],[0.42,0.44,0.70],[0.36,0.34,1.05]], 0.014, MAT.hose, carGroup);  // hard line
+// battery on the passenger side for balance
+pm(new THREE.BoxGeometry(0.26, 0.20, 0.20), MAT.blackTrim, carGroup, -0.62, 0.38, 0.62);
+pm(new THREE.BoxGeometry(0.27, 0.03, 0.21), MAT.darkMetal, carGroup, -0.62, 0.495, 0.62);
+
+/* ---------- 12f. Front suspension: UCA/LCA, spindles, transverse mono-leaf ---------- */
+// transverse fiberglas mono-leaf spring (slight camber curve)
+const leafShape = new THREE.Shape();
+leafShape.moveTo(-0.82, 0);
+leafShape.quadraticCurveTo(0, 0.07, 0.82, 0);
+leafShape.lineTo(0.82, -0.035);
+leafShape.quadraticCurveTo(0, 0.035, -0.82, -0.035);
+leafShape.closePath();
+const leaf = new THREE.Mesh(new THREE.ExtrudeGeometry(leafShape, {depth:0.14, bevelEnabled:false, curveSegments:16}),
+  new THREE.MeshStandardMaterial({color:0x2e3238, metalness:0.2, roughness:0.7}));
+leaf.position.set(0, 0.185, 1.23);   // span across the car (X), 0.14 wide fore-aft
+leaf.castShadow = true;
+carGroup.add(leaf);
+tag(leaf,'engine');
+// control arms, spindles, shocks per side
+[-1,1].forEach(s=>{
+  const xIn = s*0.34, xOut = s*0.74;
+  // upper control arm (A-shape: two tubes)
+  tubeBetween(V(xIn, 0.52, 1.10), V(xOut, 0.44, 1.24), 0.022, MAT.aluBright, carGroup);
+  tubeBetween(V(xIn, 0.52, 1.50), V(xOut, 0.44, 1.36), 0.022, MAT.aluBright, carGroup);
+  // lower control arm
+  tubeBetween(V(xIn, 0.26, 1.12), V(xOut, 0.24, 1.26), 0.026, MAT.aluBright, carGroup);
+  tubeBetween(V(xIn, 0.26, 1.48), V(xOut, 0.24, 1.34), 0.026, MAT.aluBright, carGroup);
+  // spindle / steering knuckle
+  pm(new THREE.BoxGeometry(0.07, 0.24, 0.14), MAT.darkMetal, carGroup, xOut, 0.34, 1.30);
+  // tie rod
+  tubeBetween(V(xIn, 0.36, 1.30), V(xOut, 0.36, 1.30), 0.014, MAT.darkMetal, carGroup);
+  // shock absorber (inclined)
+  tubeBetween(V(xOut*0.72, 0.24, 1.30), V(xOut*0.86, 0.62, 1.30), 0.03, MAT.chrome, carGroup);
+  // halfshaft to wheel hub
+  tubeBetween(V(xOut, 0.335, 1.30), V(s*0.82, 0.335, 1.30), 0.03, MAT.darkMetal, carGroup);
+});
+// steering box + drag link
+pm(new THREE.BoxGeometry(0.14, 0.12, 0.16), MAT.darkMetal, carGroup, 0.30, 0.40, 1.52);
+tubeBetween(V(0.30,0.42,1.52), V(-0.55,0.38,1.44), 0.016, MAT.darkMetal, carGroup);
+
+/* ============================ 13. Z51 16" "SALAD SHOOTER" DIRECTIONAL WHEELS ============================ */
+function buildWheel(){
+  const g = new THREE.Group();          // axis along X after assembly; face outward at +X
+  const R = CZ.wheelR, W = 0.255;
+  // tire carcass (lathe around Y, then laid on its side)
+  const prof = [
+    [0.195,-0.128],[0.26,-0.146],[0.305,-0.128],[0.330,-0.085],
+    [0.336,-0.03],[0.336,0.03],[0.330,0.085],[0.305,0.128],
+    [0.26,0.146],[0.195,0.128]
+  ].map(p=>new THREE.Vector2(p[0],p[1]));
+  const carcass = new THREE.Mesh(new THREE.LatheGeometry(prof, 44), MAT.tire);
+  carcass.castShadow = true;
+  g.add(carcass);
+  // tread band with procedural block pattern
+  const tread = new THREE.Mesh(new THREE.CylinderGeometry(0.3375, 0.3375, 0.185, 48, 1, true), MAT.tread);
+  g.add(tread);
+  // sidewall lettering rings (Goodyear Eagle VR50 Gatorback)
+  [-1,1].forEach(sd=>{
+    const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.287, 0.287, 0.014, 48, 1, true), MAT.sidewall);
+    ring.position.y = sd*0.140;
+    g.add(ring);
+  });
+  // rim barrel
+  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.20, W-0.02, 32, 1, true),
+    new THREE.MeshStandardMaterial({color:0x1a1c20, metalness:0.8, roughness:0.5, side:THREE.DoubleSide}));
+  g.add(barrel);
+  // dark recessed face plate (slots read dark between fins)
+  const face = new THREE.Mesh(new THREE.CylinderGeometry(0.203, 0.203, 0.02, 36), MAT.darkMetal);
+  face.position.y = 0.10;
+  g.add(face);
+  // 14 radial turbine fins, skewed for directional effect
+  for(let i=0;i<14;i++){
+    const a = (i/14)*Math.PI*2;
+    const fin = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.042, 0.14), MAT.satinAlloy);
+    fin.position.set(Math.cos(a)*0.115, 0.122, Math.sin(a)*0.115);
+    fin.rotation.y = Math.PI/2 - a;     // long axis radial
+    fin.rotation.x = 0.34;              // turbine skew = directional rotation cue
+    fin.castShadow = true;
+    g.add(fin);
+  }
+  // outer rim lip
+  const lip = new THREE.Mesh(new THREE.TorusGeometry(0.20, 0.014, 10, 40), MAT.satinAlloy);
+  lip.rotation.x = Math.PI/2; lip.position.y = 0.115;
+  g.add(lip);
+  // chrome center cap + lug nuts
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(0.055, 18, 12, 0, Math.PI*2, 0, Math.PI/2), MAT.chrome);
+  cap.position.y = 0.125; cap.scale.y = 0.65;
+  g.add(cap);
+  for(let i=0;i<5;i++){
+    const a = (i/5)*Math.PI*2;
+    const lug = new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.012,0.02,6), MAT.chrome);
+    lug.position.set(Math.cos(a)*0.078, 0.122, Math.sin(a)*0.078);
+    g.add(lug);
+  }
+  // brake disc glimpsed behind the face
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.155, 0.022, 28), MAT.darkMetal);
+  disc.position.y = 0.02;
+  g.add(disc);
+  // lay the wheel on its side: lathe Y-axis -> car X-axis, face toward +X
+  g.rotation.z = -Math.PI/2;
+  const wrapper = new THREE.Group();
+  wrapper.add(g);
+  return wrapper;
+}
+const wheels = [];
+[[ -1, CZ.frontAxle, 'FL'],[ 1, CZ.frontAxle, 'FR'],[-1, CZ.rearAxle,'RL'],[ 1, CZ.rearAxle,'RR']]
+.forEach(([s, z, name])=>{
+  const w = buildWheel();
+  w.position.set(s*CZ.wheelX, CZ.wheelR, z);
+  if(s<0) w.rotation.y = Math.PI;      // mirror so faces point outward
+  carGroup.add(w);
+  wheels.push(w);
+});
+
+/* ============================ 14. COCKPIT & LIQUID-CRYSTAL DIGITAL DASH ============================ */
+const interior = new THREE.Group();
+carGroup.add(interior);
+
+/* ---------- 14a. Cabin floor & footwells ---------- */
+pm(slabExtrude([[-0.84,-0.95],[0.84,-0.95],[0.84,0.52],[-0.84,0.52]], 0.05, {bevel:0.015}),
+   MAT.carpet, interior, 0, 0.335, 0);
+// pedal cluster
+[[-0.52,0.09],[-0.40,0.07],[-0.28,0.11]].forEach(([x,h])=>{
+  const pedal = pm(new THREE.BoxGeometry(0.07, h, 0.02), MAT.darkMetal, interior, x, 0.40+h/2, 0.41);
+  pedal.rotation.x = 0.25;
+});
+
+/* ---------- 14b. High-bolstered Lear Siegler bucket seats ---------- */
+function buildSeat(x){
+  const seat = new THREE.Group();
+  seat.position.set(x, 0, 0.02);
+  interior.add(seat);
+  // base cushion
+  const base = pm(slabExtrude([[-0.26,-0.28],[0.26,-0.28],[0.26,0.26],[-0.26,0.26]], 0.14, {bevel:0.045}),
+    MAT.leather, seat, 0, 0.40, 0);
+  tag(base,'cockpit');
+  // ribbed insert on the cushion (5 cross ribs)
+  for(let i=0;i<5;i++)
+    pm(new THREE.BoxGeometry(0.30, 0.025, 0.055), MAT.leather, seat, 0, 0.555, -0.20+i*0.10);
+  // side bolsters
+  [-1,1].forEach(s=>{
+    const b = pm(new THREE.BoxGeometry(0.075, 0.16, 0.56), MAT.leather, seat, s*0.235, 0.50, -0.01);
+    b.rotation.z = -s*0.12;
+  });
+  // seat back (reclined) with ribs + bolsters
+  const back = new THREE.Group();
+  back.position.set(0, 0.52, -0.30);
+  back.rotation.x = 0.24;
+  seat.add(back);
+  pm(new THREE.BoxGeometry(0.44, 0.62, 0.11), MAT.leather, back, 0, 0.30, 0);
+  for(let i=0;i<5;i++)
+    pm(new THREE.BoxGeometry(0.28, 0.05, 0.03), MAT.leather, back, 0, 0.08+i*0.11, 0.062);
+  [-1,1].forEach(s=>{
+    const b = pm(new THREE.BoxGeometry(0.07, 0.60, 0.15), MAT.leather, back, s*0.20, 0.30, 0.02);
+    b.rotation.z = -s*0.10;
+  });
+  // integrated head rest wings
+  pm(new THREE.BoxGeometry(0.30, 0.14, 0.10), MAT.leather, back, 0, 0.66, 0);
+  // seat rails
+  [-1,1].forEach(s=> pm(new THREE.BoxGeometry(0.04, 0.05, 0.5), MAT.darkMetal, seat, s*0.18, 0.36, 0));
+  return seat;
+}
+buildSeat(-0.42);   // driver
+buildSeat( 0.42);   // passenger
+
+/* ---------- 14c. Center console + Doug Nash 4+3 shifter ---------- */
+pm(new THREE.BoxGeometry(0.30, 0.26, 0.95), MAT.blackTrim, interior, 0, 0.47, 0.02);
+pm(new THREE.BoxGeometry(0.32, 0.03, 0.97), MAT.leather, interior, 0, 0.615, 0.02);
+// shift gate plate + lever + knob (4+3 manual)
+pm(new THREE.BoxGeometry(0.16, 0.015, 0.34), MAT.chrome, interior, 0, 0.635, 0.14);
+const shifter = new THREE.Group();
+shifter.position.set(0, 0.63, 0.14);
+interior.add(shifter);
+pm(new THREE.CylinderGeometry(0.014, 0.018, 0.17, 10), MAT.chrome, shifter, 0, 0.085, 0);
+const knob = pm(new THREE.SphereGeometry(0.035, 14, 12), MAT.blackTrim, shifter, 0, 0.18, 0);
+tag(knob,'cockpit');
+pm(new THREE.CylinderGeometry(0.03, 0.04, 0.05, 12), MAT.rubber, shifter, 0, 0.02, 0);  // boot
+// console-mounted switches + Delco-Bose cassette head unit below dash
+pm(new THREE.BoxGeometry(0.20, 0.05, 0.10), MAT.darkMetal, interior, 0, 0.64, 0.40);
+const bose = pm(new THREE.BoxGeometry(0.34, 0.10, 0.05), MAT.blackTrim, interior, 0.18, 0.66, 0.56);
+tag(bose,'cockpit');
+pm(new THREE.BoxGeometry(0.24, 0.035, 0.02), MAT.darkMetal, interior, 0.18, 0.665, 0.585); // cassette slot
+pm(new THREE.BoxGeometry(0.06, 0.03, 0.02), MAT.amberLens, interior, 0.30, 0.635, 0.585);  // tune readout
+
+/* ---------- 14d. Dashboard + Atari-style LCD instrument binnacle ---------- */
+pm(new THREE.BoxGeometry(1.74, 0.30, 0.34), MAT.blackTrim, interior, 0, 0.80, 0.66);       // dash pad body
+pm(new THREE.BoxGeometry(1.76, 0.05, 0.38), MAT.carpet, interior, 0, 0.955, 0.64);          // dash top
+// binnacle hood + bezel over the cluster (mounted on the dash's driver-facing wall)
+const binnacle = pm(new THREE.BoxGeometry(0.66, 0.05, 0.16), MAT.blackTrim, interior, -0.36, 0.975, 0.43);
+binnacle.rotation.x = 0.18;
+pm(new THREE.BoxGeometry(0.64, 0.30, 0.02), MAT.blackTrim, interior, -0.36, 0.85, 0.492);
+// LIVE LCD CLUSTER (CanvasTexture)
+const lcd = new THREE.Mesh(new THREE.PlaneGeometry(0.58, 0.29), MAT.lcd);
+lcd.position.set(-0.36, 0.85, 0.478);
+lcd.rotation.set(0.18, Math.PI, 0);
+interior.add(lcd);
+tag(lcd,'cockpit');
+// passenger dash details: glovebox, vent slats
+pm(new THREE.BoxGeometry(0.55, 0.16, 0.02), MAT.darkMetal, interior, 0.45, 0.78, 0.485);
+for(let i=0;i<4;i++) pm(new THREE.BoxGeometry(0.14, 0.015, 0.03), MAT.chrome, interior, 0.45+i*0.0-0.21, 0.90, 0.50);
+// rear-view mirror
+pm(new THREE.BoxGeometry(0.24, 0.045, 0.03), MAT.blackTrim, interior, 0, 1.06, 0.42);
+// dome light lens (glows when doors open)
+const domeMat = new THREE.MeshStandardMaterial({color:0xd8d4c0, emissive:0xffe9b0, emissiveIntensity:0.0, roughness:0.4});
+const dome = pm(new THREE.BoxGeometry(0.12, 0.02, 0.08), domeMat, interior, 0, 1.115, -0.10);
+
+/* ---------- 14e. Two-spoke steering wheel ---------- */
+const steerGroup = new THREE.Group();
+steerGroup.position.set(-0.42, 0.80, 0.44);
+steerGroup.rotation.x = -0.42;                 // column rake
+interior.add(steerGroup);
+const rim = pm(new THREE.TorusGeometry(0.185, 0.021, 12, 40), MAT.blackTrim, steerGroup, 0,0,0);
+tag(rim,'cockpit');
+pm(new THREE.BoxGeometry(0.36, 0.028, 0.02), MAT.darkMetal, steerGroup, 0,0,0);            // two-spoke
+pm(new THREE.CylinderGeometry(0.045, 0.05, 0.03, 16), MAT.blackTrim, steerGroup, 0,0,0).rotation.x = Math.PI/2;
+pm(new THREE.SphereGeometry(0.02, 10, 8), MAT.chrome, steerGroup, 0, 0, 0.02);             // horn button
+// column
+tubeBetween(V(-0.42,0.80,0.44), V(-0.42,0.70,0.30), 0.035, MAT.blackTrim, interior);
+
+/* ============================ 15. MECHANISM STATE + ANIMATION ============================ */
+const S = {
+  hood:0, hoodT:0,
+  doorL:0, doorLT:0,
+  doorR:0, doorRT:0,
+  hatch:0, hatchT:0,
+  lights:0, lightsT:0,
+  engineOn:false, revving:false,
+  cam:'orbit', turntable:true, booted:false
+};
+const ANG = {hood:0.80, door:1.15, hatch:0.65, headlamp:1.38};
+
+function setHood(on){
+  S.hoodT = on ? ANG.hood : 0;
+  ui.tHood.classList.toggle('active', on);
+  if(on) setSpec('FORWARD-TILTING CLAMSHIELD HOOD',
+    'One-piece fiberglass clamshield hinges at the nose and tilts forward to reveal the '+
+    'L83 5.7L V8 and the front suspension/wheel wells — no need to open a single hood strap.\n'+
+    '<b>Wind-tunnel sculpted. Hand-finished. Corvettes only.</b>');
+}
+function setDoor(side, on){
+  if(side==='left'){ S.doorLT = on?ANG.door:0; ui.tDL.classList.toggle('active', on); }
+  else { S.doorRT = on?ANG.door:0; ui.tDR.classList.toggle('active', on); }
+  if(on) setSpec('LIGHTED ENTRY — FULL-DOOR COCKPIT ACCESS',
+    'The 1984 Corvette wraps around you: high-bolstered Lear Siegler buckets, the driver-centered '+
+    'liquid crystal cluster, and Delco-Bose sound. Doors swing wide on robust hinges.');
+}
+function setHatch(on){
+  S.hatchT = on?ANG.hatch:0;
+  ui.tHatch.classList.toggle('active', on);
+  if(on) setSpec('PANORAMIC REAR GLASS HATCH',
+    'Compound-curved rear glass lifts on gas struts to a 6.5 cu-ft carpeted cargo bay. '+
+    'Quad exhaust tips and recessed round tail lamps complete the Kamm-back tail.');
+}
+function setLights(on){
+  S.lightsT = on?1:0;
+  ui.tLights.classList.toggle('active', on);
+  if(on) setSpec('RETRACTABLE AERO HEADLAMPS',
+    'Motorized sealed-beam halogen headlamps flush into the fender tops — smooth, drag-free '+
+    '(Cd 0.34) airflow when retired, crisp forward illumination when deployed.');
+}
+let targaBusy = false, autoHatch = false;
+function setTarga(on){
+  if(targaBusy) return;
+  targaBusy = true;
+  ui.tTarga.classList.toggle('active', on);
+  if(on && S.hatchT < 0.1){ setHatch(true); autoHatch = true; }
+  const p = targa.pivot;
+  const fly = (tgt,dur)=>new Promise(res=>
+    new TWEEN.Tween(p.position).to(tgt,dur)
+      .easing(TWEEN.Easing.Quadratic.InOut).onComplete(res).start());
+  const sc = (s,dur)=>new Promise(res=>
+    new TWEEN.Tween(targaVis.scale).to({x:s,y:s,z:s},dur)
+      .easing(TWEEN.Easing.Quadratic.In).onComplete(res).start());
+  (async()=>{
+    if(on){
+      await fly({x:0,y:1.62,z:-0.21}, 550);       // lift clear of the roof
+      await fly({x:0,y:1.62,z:-0.95}, 700);       // carry back over the open hatch
+      await sc(0.01, 240);                        // stow: pass into the cargo bay
+      p.position.set(0, 0.50, -0.86);
+      await sc(1, 240);
+    } else {
+      await sc(0.01, 240);
+      p.position.set(0, 1.62, -0.95);
+      await sc(1, 240);
+      await fly({x:0,y:1.62,z:-0.21}, 700);
+      await fly({x:0,y:1.13,z:-0.21}, 550);       // seat into the roof rails
+      if(autoHatch){ setHatch(false); autoHatch = false; }
+    }
+    targaBusy = false;
+  })();
+  setSpec(on?'REMOVABLE TARGA ROOF PANEL':'TARGA ROOF PANEL',
+    on ? 'Lift the body-color targa panel, slide it back, and stow it in the rear cargo bay. '+
+        'Open-air driving with the rigidity of a coupé — stowed under the rear glass hatch.'
+       : 'The panel seats into the roof rails with a positive latch and sealed weatherstrip.');
+}
+
+/* ============================ 16. SYNTHESIZED L83 V8 AUDIO (Web Audio) ============================ */
+const V8Audio = {
+  ctx:null, master:null, parts:null, started:false,
+  init(){
+    if(this.ctx) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    this.ctx = new AC();
+    this.master = this.ctx.createGain();
+    this.master.gain.value = 0;
+    this.master.connect(this.ctx.destination);
+    // pulse train: V8 firing frequency = rpm/60 * 4
+    const shaper = this.ctx.createWaveShaper();
+    const curve = new Float32Array(256);
+    for(let i=0;i<256;i++){ const x=i/128-1; curve[i]=Math.tanh(x*3.2); }
+    shaper.curve = curve;
+    const lp = this.ctx.createBiquadFilter();
+    lp.type='lowpass'; lp.frequency.value=420; lp.Q.value=0.8;
+    const lumpy = this.ctx.createGain(); lumpy.gain.value=0.85;
+    const lfo = this.ctx.createOscillator(); lfo.frequency.value=6.5;
+    const lfoG = this.ctx.createGain(); lfoG.gain.value=0.14;
+    lfo.connect(lfoG); lfoG.connect(lumpy.gain); lfo.start();
+    const o1=this.ctx.createOscillator(); o1.type='sawtooth'; o1.frequency.value=53;
+    const o2=this.ctx.createOscillator(); o2.type='sawtooth'; o2.frequency.value=106;
+    const o3=this.ctx.createOscillator(); o3.type='square';   o3.frequency.value=26.5;
+    const g2=this.ctx.createGain(); g2.gain.value=0.4;
+    const g3=this.ctx.createGain(); g3.gain.value=0.55;
+    // exhaust noise
+    const nb = this.ctx.createBuffer(1, this.ctx.sampleRate*2, this.ctx.sampleRate);
+    const d = nb.getChannelData(0);
+    for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+    const noise=this.ctx.createBufferSource(); noise.buffer=nb; noise.loop=true;
+    const bp=this.ctx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=110; bp.Q.value=0.9;
+    const ng=this.ctx.createGain(); ng.gain.value=0.5;
+    o1.connect(shaper); o2.connect(g2); g2.connect(shaper); o3.connect(g3); g3.connect(shaper);
+    noise.connect(bp); bp.connect(ng); ng.connect(shaper);
+    shaper.connect(lp); lp.connect(lumpy); lumpy.connect(this.master);
+    o1.start(); o2.start(); o3.start();
+    this.parts = {o1,o2,o3,lp,bp,g2,g3};
+    this.started = true;
+  },
+  setRpm(rpm){
+    if(!this.started) return;
+    const f = Math.max(20, rpm/60*4);
+    const t = this.ctx.currentTime;
+    this.parts.o1.frequency.setTargetAtTime(f, t, 0.06);
+    this.parts.o2.frequency.setTargetAtTime(f*2, t, 0.06);
+    this.parts.o3.frequency.setTargetAtTime(f/2, t, 0.06);
+    this.parts.lp.frequency.setTargetAtTime(Math.min(1400, 300+ rpm*0.22), t, 0.08);
+    this.parts.bp.frequency.setTargetAtTime(Math.min(500, 80+ rpm*0.09), t, 0.08);
+  },
+  start(){
+    this.init();
+    if(this.ctx.state==='suspended') this.ctx.resume();
+    this.master.gain.setTargetAtTime(0.34, this.ctx.currentTime, 0.25);
+  },
+  stop(){
+    if(!this.started) return;
+    this.master.gain.setTargetAtTime(0.0, this.ctx.currentTime, 0.2);
+  }
+};
+
+function setEngine(on){
+  S.engineOn = on;
+  DASH.on = on;
+  ui.tEngine.classList.toggle('active', on);
+  ui.tEngine.innerHTML = on ? 'Stop L83 V8 Engine <span class="k">E</span>'
+                            : 'Start L83 V8 Engine <span class="k">E</span>';
+  if(on){
+    V8Audio.start();
+    DASH.rpm = 0; DASH.speed = 0; DASH.cool = 0.45;
+    // cluster self-test + dyno demo sweep to 85 MPH
+    new TWEEN.Tween(DASH).to({speed:85}, 2400).easing(TWEEN.Easing.Quadratic.Out).start();
+    setSpec('L83 5.7L "CROSS-FIRE INJECTION" V8 — RUNNING',
+      '<b>205 horsepower @ 4200 rpm / 290 lb-ft torque @ 3200 rpm.</b> Dual-throttle-body Cross-Fire '+
+      'injection, finned aluminum valve covers, serpentine belt drive. Feel the idle pulse through the '+
+      'forged-aluminum architecture — watch the microprocessor cluster come alive.');
+  } else {
+    V8Audio.stop();
+    S.revving = false;
+    ui.tRev.classList.remove('active');
+    new TWEEN.Tween(DASH).to({speed:0}, 900).start();
+    setSpec('ENGINE STOPPED', 'Press START to fire the L83 V8 — synthesized exhaust note, live tach sweep, '+
+      'and visible engine block vibration at idle.');
+  }
+}
+function setRev(on){
+  if(!S.engineOn) return;
+  S.revving = on;
+  ui.tRev.classList.toggle('active', on);
+}
+
+/* ============================ 17. CAMERA PRESETS (TWEENED) ============================ */
+const CAMS = {
+  orbit:  {pos:[5.6,2.1,5.8],   tgt:[0,0.62,0],      tt:true},
+  cockpit:{pos:[-0.42,1.00,-0.02], tgt:[-0.36,0.86,0.45], tt:false},
+  engine: {pos:[1.75,1.30,3.35],tgt:[0,0.55,0.95],   tt:false, act:()=>setHood(true)},
+  rear:   {pos:[-2.7,1.40,-3.9],tgt:[0,0.62,-1.45],  tt:false},
+  hero:   {pos:[2.75,0.52,3.55],tgt:[0,0.48,0.55],   tt:false}
+};
+const CAM_SPECS = {
+  orbit:['THE NEW SPIRIT OF AMERICA',
+    'A car so advanced, it couldn\'t be built until now. Every surface of the 1984 Corvette was shaped in '+
+    'the wind tunnel: <b>0.34 coefficient of drag</b>, all-fiberglass body, wrap-around bumper molding. '+
+    'Drag to orbit the turntable, click the car to operate its mechanisms.'],
+  cockpit:['DRIVER-CENTERED COCKPIT',
+    'The famous <b>liquid crystal digital instrument cluster</b>: bar-graph tachometer, digital speedometer, '+
+    'fuel/oil/coolant readouts — all microprocessor controlled. High-bolstered buckets, two-spoke wheel, '+
+    'Doug Nash 4+3 overdrive manual with cruise control.'],
+  engine:['L83 CROSS-FIRE INJECTION V8',
+    '<b>5.7 liters / 350 cu in — 205 HP @ 4200, 290 lb-ft @ 3200.</b> The rectangular Cross-Fire injection '+
+    'air cleaner crowns the V8. Note the forged-aluminum upper control arms and transverse fiberglas '+
+    'mono-leaf spring — solid axle architecture ahead of the rear transaxle.'],
+  rear:['REAR FASTBACK & Z51 CHASSIS',
+    'Four recessed round tail lamps, CORVETTE fascia lettering, and quad exhaust tips over the Kamm-back '+
+    'tail. The available <b>Z51 Performance Handling Package</b> adds heavy-duty springs, shocks, stabilizer '+
+    'bars and 16" directional alloy wheels — 0.95 g of legal lateral acceleration.'],
+  hero:['1984 BROCHURE HERO ANGLE',
+    'The wedge that stopped the wind. Sharp nose, pop-up aero lamps, and the famous fiberglass body — '+
+    'chosen for corrosion-proof durability and that unmistakable silhouette. <b>Choose your factory finish</b> '+
+    'from the configurator, panel by panel.']
+};
+let camFlying = false;
+function flyTo(name){
+  const c = CAMS[name];
+  if(!c) return;
+  S.cam = name;
+  S.turntable = c.tt;
+  document.querySelectorAll('[data-cam]').forEach(b=>b.classList.toggle('active', b.dataset.cam===name));
+  if(c.act) c.act();
+  const spec = CAM_SPECS[name];
+  setSpec(spec[0], spec[1]);
+  camFlying = true;
+  controls.enabled = false;
+  // settle turntable to zero so interior views line up with the car
+  let dRot = -dais.rotation.y;
+  while(dRot > Math.PI) dRot -= Math.PI*2;
+  while(dRot < -Math.PI) dRot += Math.PI*2;
+  const cp = camera.position, ct = controls.target;
+  new TWEEN.Tween(cp).to({x:c.pos[0], y:c.pos[1], z:c.pos[2]}, 1700)
+    .easing(TWEEN.Easing.Quadratic.InOut).start();
+  new TWEEN.Tween(ct).to({x:c.tgt[0], y:c.tgt[1], z:c.tgt[2]}, 1700)
+    .easing(TWEEN.Easing.Quadratic.InOut).start();
+  new TWEEN.Tween(dais.rotation).to({y:dais.rotation.y + dRot}, 1700)
+    .easing(TWEEN.Easing.Quadratic.InOut)
+    .onComplete(()=>{ camFlying=false; controls.enabled=true; }).start();
+}
+
+/* ============================ 18. SPEC CARD ============================ */
+function setSpec(title, html){
+  document.getElementById('spec-title').textContent = title;
+  document.getElementById('spec-text').innerHTML = html;
+}
+
+/* ============================ 19. UI WIRING ============================ */
+const ui = {
+  tHood:document.getElementById('t-hood'),
+  tDL:document.getElementById('t-dl'),
+  tDR:document.getElementById('t-dr'),
+  tHatch:document.getElementById('t-hatch'),
+  tTarga:document.getElementById('t-targa'),
+  tLights:document.getElementById('t-lights'),
+  tEngine:document.getElementById('t-engine'),
+  tRev:document.getElementById('t-rev'),
+  tScan:document.getElementById('btn-scan')
+};
+ui.tHood.onclick   = ()=>setHood(S.hoodT<0.1);
+ui.tDL.onclick     = ()=>setDoor('left', S.doorLT<0.1);
+ui.tDR.onclick     = ()=>setDoor('right',S.doorRT<0.1);
+ui.tHatch.onclick  = ()=>setHatch(S.hatchT<0.1);
+ui.tTarga.onclick  = ()=>setTarga(!ui.tTarga.classList.contains('active'));
+ui.tLights.onclick = ()=>setLights(S.lightsT<0.5);
+ui.tEngine.onclick = ()=>setEngine(!S.engineOn);
+const revOn  = e=>{e.preventDefault(); setRev(true);};
+const revOff = ()=>setRev(false);
+ui.tRev.addEventListener('mousedown', revOn);
+ui.tRev.addEventListener('touchstart', revOn, {passive:false});
+window.addEventListener('mouseup', revOff);
+window.addEventListener('touchend', revOff);
+ui.tScan.onclick = ()=>{
+  document.body.classList.toggle('noscan');
+  const off = document.body.classList.contains('noscan');
+  ui.tScan.innerHTML = 'Scanlines: ' + (off?'OFF':'ON') + ' <span class="k">S</span>';
+};
+document.querySelectorAll('[data-cam]').forEach(b=>{
+  b.onclick = ()=>flyTo(b.dataset.cam);
+});
+window.addEventListener('keydown', e=>{
+  if(!S.booted) return;
+  const k = e.key.toLowerCase();
+  const cams = {'1':'orbit','2':'cockpit','3':'engine','4':'rear','5':'hero'};
+  if(cams[k]) flyTo(cams[k]);
+  else if(k==='h') ui.tHood.click();
+  else if(k==='l') ui.tDL.click();
+  else if(k==='r') ui.tDR.click();
+  else if(k==='g') ui.tHatch.click();
+  else if(k==='t') ui.tTarga.click();
+  else if(k==='p') ui.tLights.click();
+  else if(k==='e') ui.tEngine.click();
+  else if(k==='s') ui.tScan.click();
+  else if(k===' '){ e.preventDefault(); setRev(true); }
+});
+window.addEventListener('keyup', e=>{ if(e.key===' ') setRev(false); });
+
+/* ---------- paint & trim swatches ---------- */
+function cssHex(h){ return '#'+h.toString(16).padStart(6,'0'); }
+const paintWrap = document.getElementById('paint-sw');
+PAINTS.forEach((p,i)=>{
+  const el = document.createElement('div');
+  el.className = 'swatch' + (i===0?' sel':'');
+  el.style.background = `linear-gradient(145deg, ${cssHex(p.hex)}, ${cssHex(p.hex)} 55%, rgba(255,255,255,.55))`;
+  el.title = p.name;
+  el.onclick = ()=>{
+    paintWrap.querySelectorAll('.swatch').forEach(s=>s.classList.remove('sel'));
+    el.classList.add('sel');
+    MAT.paint.color.setHex(p.hex);
+    document.getElementById('paint-name').textContent = p.name;
+    setSpec('FACTORY FINISH — ' + p.name,
+      'Genuine GM urethane base/clear finish, applied robotically over hand-selected fiberglass panels. '+
+      'Every 1984 Corvette is available in six factory finishes with color-keyed bumpers and available leather seats.');
+  };
+  paintWrap.appendChild(el);
+});
+const trimWrap = document.getElementById('trim-sw');
+TRIMS.forEach((t,i)=>{
+  const el = document.createElement('div');
+  el.className = 'swatch' + (i===0?' sel':'');
+  el.style.background = cssHex(t.hex);
+  el.title = t.name;
+  el.onclick = ()=>{
+    trimWrap.querySelectorAll('.swatch').forEach(s=>s.classList.remove('sel'));
+    el.classList.add('sel');
+    MAT.leather.color.setHex(t.hex);
+    document.getElementById('trim-name').textContent = t.name;
+    setSpec('LEATHER INTERIOR — ' + t.name,
+      'Perforated-grain leather, high-bolstered buckets with ribbed inserts, color-keyed door panels and '+
+      'console. Available with the Convenience or Luxury groups.');
+  };
+  trimWrap.appendChild(el);
+});
+
+/* ---------- clock ---------- */
+setInterval(()=>{
+  const d = new Date();
+  document.getElementById('clock').textContent =
+    [d.getHours(),d.getMinutes(),d.getSeconds()].map(n=>String(n).padStart(2,'0')).join(':');
+}, 1000);
+
+/* ---------- clickable 3D hotspots ---------- */
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+let downPos = null;
+renderer.domElement.addEventListener('pointerdown', e=>{ downPos = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', e=>{
+  if(!downPos) return;
+  const moved = Math.hypot(e.clientX-downPos[0], e.clientY-downPos[1]);
+  downPos = null;
+  if(moved > 6 || camFlying) return;
+  pointer.x = (e.clientX/window.innerWidth)*2-1;
+  pointer.y = -(e.clientY/window.innerHeight)*2+1;
+  raycaster.setFromCamera(pointer, camera);
+  const hits = raycaster.intersectObject(carGroup, true);
+  if(!hits.length) return;
+  let o = hits[0].object, spot = null;
+  while(o && !spot){ spot = o.userData.hotspot; o = o.parent; }
+  if(!spot) return;
+  if(spot==='hood') setHood(S.hoodT<0.1);
+  else if(spot==='door'){
+    const side = hits[0].point.x < 0 ? 'left' : 'right';
+    if(side==='left') setDoor('left', S.doorLT<0.1); else setDoor('right', S.doorRT<0.1);
+  }
+  else if(spot==='hatch') setHatch(S.hatchT<0.1);
+  else if(spot==='targa') setTarga(!ui.tTarga.classList.contains('active'));
+  else if(spot==='lights') setLights(S.lightsT<0.5);
+  else if(spot==='engine'){ if(S.hoodT<0.1) setHood(true); flyTo('engine'); }
+  else if(spot==='cockpit') flyTo('cockpit');
+  else if(spot==='rear') flyTo('rear');
+});
+// hover cursor feedback
+let hoverTick = 0;
+renderer.domElement.addEventListener('pointermove', e=>{
+  if(++hoverTick % 4) return;
+  pointer.x = (e.clientX/window.innerWidth)*2-1;
+  pointer.y = -(e.clientY/window.innerHeight)*2+1;
+  raycaster.setFromCamera(pointer, camera);
+  const hits = raycaster.intersectObject(carGroup, true);
+  let spot = null;
+  if(hits.length){
+    let o = hits[0].object;
+    while(o && !spot){ spot = o.userData.hotspot; o = o.parent; }
+  }
+  renderer.domElement.style.cursor = spot ? 'pointer' : 'grab';
+});
+
+/* ---------- boot overlay ---------- */
+const bootEl = document.getElementById('boot');
+const bars = bootEl.querySelectorAll('.bars i');
+let barI = 0;
+const barTimer = setInterval(()=>{
+  if(barI < bars.length) bars[barI++].classList.add('on');
+}, 130);
+bootEl.addEventListener('click', ()=>{
+  if(S.booted) return;
+  S.booted = true;
+  clearInterval(barTimer);
+  bars.forEach(b=>b.classList.add('on'));
+  V8Audio.init();                       // unlock audio on user gesture
+  bootEl.style.transition = 'opacity .6s';
+  bootEl.style.opacity = '0';
+  setTimeout(()=>bootEl.remove(), 650);
+  setSpec('WELCOME TO THE 1984 CORVETTE SHOWROOM',
+    'Use the CAMERA VIEWS panel to run the video brochure, the DEMONSTRATION CONTROLS to operate every '+
+    'mechanism, and the FACTORY COLORS panel to spec your car. Click directly on the car to work its hood, '+
+    'doors, hatch, targa top, headlamps — or start the L83 V8 and listen.');
+});
+
+/* ============================ 20. MAIN LOOP ============================ */
+const clock = new THREE.Clock();
+let dashTick = 0;
+function animate(){
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const t = clock.elapsedTime;
+  TWEEN.update();
+  const k = Math.min(1, dt*3.4);
+
+  // articulated mechanisms
+  S.hood  += (S.hoodT  - S.hood )*k;
+  S.doorL += (S.doorLT - S.doorL)*k;
+  S.doorR += (S.doorRT - S.doorR)*k;
+  S.hatch += (S.hatchT - S.hatch)*k;
+  S.lights+= (S.lightsT- S.lights)*k;
+  hood.pivot.rotation.x = S.hood;
+  doors.left.pivot.rotation.y  =  S.doorL;
+  doors.right.pivot.rotation.y = -S.doorR;
+  hatch.pivot.rotation.x = S.hatch;
+  headlightPivots.forEach(h=>{
+    h.pivot.rotation.x = S.lights * ANG.headlamp;
+    const on = S.lights > 0.92;
+    h.spot.visible = on;
+    h.spot.intensity = on ? 3.2 : 0;
+    h.bulbs.forEach(b=>b.material.emissiveIntensity = on ? 2.2 : 0);
+  });
+  // bay & cabin work lights follow the mechanisms
+  engineBayLight.intensity = 0.9 * Math.min(1, S.hood/ANG.hood);
+  const doorOpen = Math.min(1, (S.doorL+S.doorR)/ANG.door);
+  cabinLight.intensity = 0.55 * doorOpen;
+  cargoLight.intensity = 0.6 * Math.min(1, S.hatch/ANG.hatch);
+  domeMat.emissiveIntensity = 0.8 * doorOpen;
+  // tail lamps glow with the lights switch
+  MAT.tailLens.emissiveIntensity = 0.55 + (S.lights>0.9 ? 0.9 : 0);
+
+  // engine running: vibration, fan, exhaust pulse, dash
+  if(S.engineOn){
+    const rpmTarget = S.revving ? 5600 : 820;
+    const lurch = Math.sin(t*31)*40 + Math.sin(t*17.3)*25;
+    DASH.rpm += ((rpmTarget + lurch) - DASH.rpm) * Math.min(1, dt*5);
+    if(S.revving) DASH.speed += (97 - DASH.speed)*dt*1.6;
+    else if(DASH.speed > 0 && Math.abs(DASH.speed-85)>1) DASH.speed += (85-DASH.speed)*dt*1.2;
+    DASH.cool = Math.min(0.82, DASH.cool + dt*0.012);
+    DASH.fuel = Math.max(0.05, DASH.fuel - dt*0.0016);
+    V8Audio.setRpm(DASH.rpm);
+    const load = S.revving ? 1.0 : 0.3;
+    engineVibe.position.x = (Math.random()-0.5)*0.006*load;
+    engineVibe.position.y = (Math.random()-0.5)*0.005*load;
+    engineVibe.position.z = (Math.random()-0.5)*0.004*load;
+    carGroup.position.y = 0.07 + (Math.random()-0.5)*0.0016*load;
+    fanGroup.rotation.z += DASH.rpm/60 * dt * 1.6;
+    if(++dashTick % 3 === 0) drawDash();
+  } else {
+    engineVibe.position.set(0,0,0);
+    carGroup.position.y = 0.07;
+    DASH.rpm *= (1 - Math.min(1, dt*3));
+    if(DASH.speed > 0.5) DASH.speed *= (1 - Math.min(1, dt*1.5));
+    if(++dashTick % 6 === 0 && (DASH.on || DASH.speed>0.5 || DASH.rpm>5)) drawDash();
+  }
+
+  // showroom turntable
+  if(S.turntable && S.booted && !camFlying) dais.rotation.y += dt*0.12;
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+
+/* ---------- resize ---------- */
+window.addEventListener('resize', ()=>{
+  camera.aspect = window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+</body>
+</html>

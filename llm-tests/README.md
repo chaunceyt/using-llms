@@ -1,14 +1,17 @@
 # Testing Various LLMs
 
 ## LLMs
-- Qwen3.6-27B-Q8_0 (port 8889)
-- Qwen3.8-27B-Uncensored-HauhauCS-Aggressive-Q8_K_P (port 8899)
-- Qwen3.8-Flash-Next-UD-Q4_K_XL (port 9998)
-- DeepSeek-V4-Flash-0731-UD-Q3_K_XL (port 9999)
+
+- Qwen3.6-27B-Q8_0
+- Qwen3.8-27B-Uncensored-HauhauCS-Aggressive-Q8_K_P
+- Qwen3.8-Flash-Next-UD-Q4_K_XL
+- DeepSeek-V4-Flash-0731-UD-Q3_K_XL
 - Tiel-Coder-35B-A3B-UD-Q8_K_XL
 - North-Mini-Code-1.0-UD-Q8_K_XL
 - granite-4.2-30b-Q8_0
 - Swift-1.5-Qwen3.8-27B-Q8_0
+- Blackfrost-AI/Qwen3.8-27B-ABLITERATED-Q8_0
+- Qwen4-35B-A3B
 
 ## Runtime
 - OpenShell ("required")
@@ -78,3 +81,21 @@ Source: Extracted from https://github.com/rawprogress/fable-cities/blob/main/PRO
 
 Results
 - [skylines-swift-1.5-qwen3.8-27b-q8_0](skylines-swift-1.5-qwen3.8-27b-q8_0)
+
+### LLM Evalutation (llm-eval)
+
+Generate a custom evaluation tool.
+
+LLM: Blackfrost-AI/Qwen3.8-27B-ABLITERATED-GGUF quant: `Q8_0`.
+
+Results:
+* [llm-eval](https://github.com/chaunceyt/llm-eval)
+
+### LLM Harness
+
+Generate a custom harness. [Original](https://github.com/chaunceyt/llm-harness-create-qwen3.8-27b-abliterated) generation before I worked with the LLM to produce the now harness.
+
+LLM: Blackfrost-AI/Qwen3.8-27B-ABLITERATED-GGUF quant: `Q8_0`.
+
+Results:
+* [harness](https://github.com/chaunceyt/harness)

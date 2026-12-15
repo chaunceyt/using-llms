@@ -1,0 +1,14 @@
+id: go-dev
+display_name: go-dev
+description: Go development
+category: inference
+endpoints:
+  - { host: release-assets.githubusercontent.com, port: 443, protocol: rest, enforcement: enforce, access: read-only }
+  - { host: go.dev, port: 443, protocol: rest, enforcement: enforce, access: read-only }
+  - { host: dl.google.com, port: 443, protocol: rest, enforcement: enforce, access: read-only }
+  - { host: proxy.golang.org, port: 443, protocol: rest, enforcement: enforce, access: read-only }
+  - { host: sum.golang.org, port: 443, protocol: rest, enforcement: enforce, access: read-only }
+  - { host: storage.googleapis.com, port: 443, protocol: rest, enforcement: enforce, access: read-only }
+binaries:
+  - path: /usr/bin/curl
+  - path: /sandbox/opt/go/bin/go 

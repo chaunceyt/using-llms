@@ -1,0 +1,37 @@
+sandbox@43a8a3306102:~/evals$ llm-eval  -server http://192.168.4.33:8000/v1   -model Qwen/Qwen4-35B-A3B-FP8   -judge-server http://192.168.4.24:9999/v1   -grader-type llm   -grader-model local-llm   -dataset aime2026   -dataset-source ./testdata/fix/aime2026.parquet   -output ./results/
+  server 192.168.4.33:8000        [Qwen/Qwen4-35B-A3B-FP8]
+Processing 30 AIME2026 task(s) across 1 server(s)...
+  1/ 30  aime2026_000_002     AIME2026    A hemisphere with radius $200$ sits on top ...    79               79                           1666   N/A    n/a      ✓  [  1/  1, 1.000]  192.168.4.33:8000
+  2/ 30  aime2026_000_024     AIME2026    Let $\triangle ABC$ be a triangle with $D$ ...    850              850                          3783   N/A    n/a      ✓  [  2/  2, 1.000]  192.168.4.33:8000
+  3/ 30  aime2026_000_012     AIME2026    For each positive integer $r$ less than $50...    39               39                           8802   N/A    n/a      ✓  [  3/  3, 1.000]  192.168.4.33:8000
+  4/ 30  aime2026_000_021     AIME2026    A standard fair six-sided die is rolled rep...    754              754                          17335  N/A    n/a      ✓  [  4/  4, 1.000]  192.168.4.33:8000
+  5/ 30  aime2026_000_013     AIME2026    In an equiangular pentagon, the sum of the ...    681              681                          8675   N/A    n/a      ✓  [  5/  5, 1.000]  192.168.4.33:8000
+  6/ 30  aime2026_000_006     AIME2026    Find the number of functions $\pi$ mapping ...    396              396                          1152   N/A    n/a      ✓  [  6/  6, 1.000]  192.168.4.33:8000
+  7/ 30  aime2026_000_026     AIME2026    Consider a tetrahedron with two isosceles t...    223              223                          2497   N/A    n/a      ✓  [  7/  7, 1.000]  192.168.4.33:8000
+  8/ 30  aime2026_000_016     AIME2026    The figure below shows a grid of $10$ squar...    243              243                          7793   N/A    n/a      ✓  [  8/  8, 1.000]  192.168.4.33:8000
+  9/ 30  aime2026_000_011     AIME2026    Triangle $\triangle ABC$ lies in plane $\ma...    161              161                          7688   N/A    n/a      ✓  [  9/  9, 1.000]  192.168.4.33:8000
+ 10/ 30  aime2026_000_014     AIME2026    Let $a, b,$ and $n$ be positive integers wi...    83               N/A                          N/A    N/A    n/a      ⚠  [  9/ 10, 0.900]  192.168.4.33:8000
+ 11/ 30  aime2026_000_008     AIME2026    Joanne has a blank fair six-sided die and s...    29               29                           67804  N/A    n/a      ✓  [ 10/ 11, 0.909]  192.168.4.33:8000
+ 12/ 30  aime2026_000_027     AIME2026    Call finite sets of integers $S$ and $T$ co...    107              107                          25428  N/A    n/a      ✓  [ 11/ 12, 0.917]  192.168.4.33:8000
+ 13/ 30  aime2026_000_000     AIME2026    Patrick started walking at a constant rate ...    277              277                          889    N/A    n/a      ✓  [ 12/ 13, 0.923]  192.168.4.33:8000
+ 14/ 30  aime2026_000_010     AIME2026    The integers from $1$ to $64$ are placed in...    896              896                          55965  N/A    n/a      ✓  [ 13/ 14, 0.929]  192.168.4.33:8000
+ 15/ 30  aime2026_000_020     AIME2026    Find the sum of all real numbers $r$ such t...    50               50                           5167   N/A    n/a      ✓  [ 14/ 15, 0.933]  192.168.4.33:8000
+ 16/ 30  aime2026_000_025     AIME2026    Find the greatest integer $n$ such that the...    132              132                          4833   N/A    n/a      ✓  [ 15/ 16, 0.938]  192.168.4.33:8000
+ 17/ 30  aime2026_000_023     AIME2026    Let $S$ denote the value of the infinite su...    669              669                          1974   N/A    n/a      ✓  [ 16/ 17, 0.941]  192.168.4.33:8000
+ 18/ 30  aime2026_000_022     AIME2026    Isosceles triangle $\triangle ABC$ has $AB ...    245              245                          4953   N/A    n/a      ✓  [ 17/ 18, 0.944]  192.168.4.33:8000
+ 19/ 30  aime2026_000_017     AIME2026    Let $ABCDE$ be a nonconvex pentagon with in...    503              503                          6153   N/A    n/a      ✓  [ 18/ 19, 0.947]  192.168.4.33:8000
+ 20/ 30  aime2026_000_005     AIME2026    A real number $x$ satisfies $\sqrt[20]{x^{\...    441              441                          2701   N/A    n/a      ✓  [ 19/ 20, 0.950]  192.168.4.33:8000
+ 21/ 30  aime2026_000_003     AIME2026    Find the number of integers less than or eq...    70               70                           1450   N/A    n/a      ✓  [ 20/ 21, 0.952]  192.168.4.33:8000
+ 22/ 30  aime2026_000_019     AIME2026    An urn contains $n$ marbles. Each marble is...    190              190                          1961   N/A    n/a      ✓  [ 21/ 22, 0.955]  192.168.4.33:8000
+ 23/ 30  aime2026_000_015     AIME2026    Find the sum of the $10$th terms of all ari...    178              178                          943    N/A    n/a      ✓  [ 22/ 23, 0.957]  192.168.4.33:8000
+ 24/ 30  aime2026_000_004     AIME2026    A plane contains points $A$ and $B$ with $A...    65               65                           1255   N/A    n/a      ✓  [ 23/ 24, 0.958]  192.168.4.33:8000
+ 25/ 30  aime2026_000_029     AIME2026    Find the number of ordered 7-tuples $(a_1, ...    393              393                          43395  N/A    n/a      ✓  [ 24/ 25, 0.960]  192.168.4.33:8000
+ 26/ 30  aime2026_000_009     AIME2026    Let $\triangle ABC$ have side lengths $AB =...    156              156                          21173  N/A    n/a      ✓  [ 25/ 26, 0.962]  192.168.4.33:8000
+ 27/ 30  aime2026_000_001     AIME2026    Find the number of positive integer palindr...    62               62                           1734   N/A    n/a      ✓  [ 26/ 27, 0.963]  192.168.4.33:8000
+ 28/ 30  aime2026_000_018     AIME2026    For each positive integer $n$ let $f(n)$ be...    279              279                          1622   N/A    n/a      ✓  [ 27/ 28, 0.964]  192.168.4.33:8000
+ 29/ 30  aime2026_000_007     AIME2026    Let $N$ be the number of positive integer d...    244              244                          1712   N/A    n/a      ✓  [ 28/ 29, 0.966]  192.168.4.33:8000
+ 30/ 30  aime2026_000_028     AIME2026    For integers $a$ and $b,$ let $a \circ b = ...    157              157                          42674  N/A    n/a      ✓  [ 29/ 30, 0.967]  192.168.4.33:8000
+============================================================
+Results: 29/29 correct (100.0%) [88.3%, 100.0%]
+============================================================
+Server errors: 1 (not counted in accuracy; resume to retry)

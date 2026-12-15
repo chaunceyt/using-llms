@@ -16,9 +16,37 @@ Processs - blocks privolege escaltion and "dangerous" syscalls
 
 ## Usage
 
-Switched to using openshell by default for local agent development. It is safer...
+Switched to using openshell by default for local agent development / usage. It is safer...
 
 Primary harness/agent I use is `claude code`. I sometimes use `codex` and have used a number of other similar tools. 
+
+### Create Profiles
+
+* [git.yaml](git.yaml)
+* [godev.yaml](godev.yaml)
+* [local-llama-cpp.yaml](local-llama-cpp.yaml)
+
+```bash
+# lint
+openshell profile lint -f local-llama-cpp.yaml 
+openshell profile lint -f git.yaml 
+openshell profile lint -f godev.yaml
+
+# create
+openshell profile import -f local-llama-cpp.yaml
+openshell profile import -f git.yaml
+openshell profile import -f godev.yaml
+```
+
+### Create providers
+
+```bash
+export ANTHROPIC_AUTH_TOKEN="your-api-key-here"
+openshell provider create --name=llm-local --type=llm-work  --credential ANTHROPIC_AUTH_TOKEN=$ANTHROPIC_AUTH_TOKEN
+openshell provider create --name=github --type=github
+openshell propvider create --name=go-dev --type=go-dev
+```
+
 
 ### Creating a policy
 
@@ -40,32 +68,27 @@ filesystem_policy:
     - /tmp
     - /dev/null
 
-
-network_policies:
-  claude_code:
-    name: openshell-claude
-    endpoints:
-      - { host: 192.168.4.24, port: 8889, protocol: rest, enforcement: enforce, access: full }
-      - { host: github.com, port: 443 }
-      - { host: release-assets.githubusercontent.com, port: 443 }
-      - { host: go.dev, port: 443 }
-      - { host: dl.google.com, port: 443 }
-      - { host: proxy.golang.org, port: 443 }
-      - { host: sum.golang.org, port: 443 }
-    binaries:
-      - path: /usr/local/bin/claude
-      - path: /usr/bin/git
-      - path: /usr/bin/node
-      - path: /usr/local/bin/node
-      - path: /sandbox/bin/kubebuilder
-      - path: /usr/bin/curl
-      - path: /sandbox/opt/go/bin/go
-
 process:
   run_as_user: sandbox
   run_as_group: sandbox
 
 ```
+
+### Creating a sandbox
+
+```bash
+openshell sandbox create \
+    --name llm-work \
+    --policy policy.yaml \
+    --from chaunceyt/openshell-demo:v2 \
+    --provider llm-local \
+    --provider github \
+    --provider go-dev \
+    --auto-providers -v \
+    --upload setup-sandbox.sh:/sandbox/setup-sandbox.sh \
+    --detach
+```
+
 ### Updating Policy
 There are time when the need to update the policy without recreating the sandbox.
 
@@ -81,21 +104,9 @@ openshell policy update \
 openshell policy get --full <name>
 ```
 
-
-### Creating a sandbox
-
-```bash
-openshell sandbox create --name demo \
-    --upload ./setup-sandbox.sh:/sandbox/ \
-    --policy ./policy.yaml \
-    --no-auto-providers  \
-    --env ANTHROPIC_AUTH_TOKEN=llama \
-    --env ANTHROPIC_BASE_URL=http://192.168.4.24:8889
-```
-
 ### Connect
 ```bash
-openshell sandbox connect <sandbox-name>
+openshell sandbox exec <sandbox-name> --tty -- bash
 ```
 
 ### Monitor logs
@@ -124,7 +135,7 @@ example: Add go to the environment
 FROM ghcr.io/nvidia/openshell-community/sandboxes/base
 
 # Install Golang
-RUN apt-get update && apt-get install -y golang-go
+RUN apt-get update && apt-get install -y <package>
 
 # Setup working directory for the sandbox user
 WORKDIR /sandbox

@@ -1,23 +1,39 @@
 #!/bin/bash
 
-SANDBOX_NAME="${SANDBOX_NAME:-claude-agent}"
+set -u
+
+SANDBOX_NAME="${SANDBOX_NAME:-llm-work}"
 CURRENT_PATH="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+openshell profile lint -f local-llama-cpp.yaml 
+openshell profile lint -f git.yaml 
+openshell profile lint -f godev.yaml
+
+openshell profile import -f local-llama-cpp.yaml
+openshell profile import -f git.yaml
+openshell profile import -f godev.yaml
+
+export ANTHROPIC_AUTH_TOKEN="your-api-key-here"
+openshell provider create --name=llm-local --type=llm-work  --credential ANTHROPIC_AUTH_TOKEN=$ANTHROPIC_AUTH_TOKEN
+openshell provider create --name=github --type=github
+openshell propvider create --name=go-dev --type=go-dev
 
 openshell sandbox create \
     --name "${SANDBOX_NAME}" \
-    --upload ./setup-sandbox.sh:/sandbox/ \
-    --policy "${CURRENT_PATH}/policy.yaml" \
-    --no-auto-providers  \
-    -- exit
+    --policy policy.yaml \
+    --from chaunceyt/openshell-demo:v2 \
+    --provider llm-local \
+    --provider github \
+    --provider go-dev \
+    --auto-providers -v \
+    --upload setup-sandbox.sh:/sandbox/setup-sandbox.sh \
+    --detach
 
 openshell sandbox exec -n "${SANDBOX_NAME}" --workdir /sandbox -- \
     /sandbox/setup-sandbox.sh && source ~/.bashrc
 
-openshell sandbox exec -n "${SANDBOX_NAME}" -- sh -lc \
-    'curl -s -o /dev/null -w "llamacpp:%{http_code}\n" http://192.168.4.24:8889/v1/models'
-
 echo "Connecting to ${SANDBOX_NAME}"
-openshell sandbox connect "${SANDBOX_NAME}"
+openshell sandbox exec -n "${SANDBOX_NAME}" --tty -- bash
 
 # openshell sandbox exec -n "${SANDBOX_NAME}" --workdir /sandbox/aichat-workspace-operator -- export ANTHROPIC_AUTH_TOKEN=llama \
 #         && export ANTHROPIC_BASE_URL=http://192.168.4.24:8889 \
