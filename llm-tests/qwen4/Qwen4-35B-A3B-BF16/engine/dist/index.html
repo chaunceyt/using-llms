@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>90° 크로스플레인 V8 — 4행정 엔진 3D 시뮬레이터</title>
+    <link rel="stylesheet" href="/src/ui/styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <div id="viewport"></div>
+
+      <!-- ============ 좌측: 정보 패널 ============ -->
+      <aside id="info-panel" class="panel panel-left">
+        <h1>90° 크로스플레인 V8</h1>
+        <p class="subtitle">4행정 가솔린 엔진 · 인터랙티브 3D 시뮬레이터</p>
+
+        <section>
+          <h2>엔진 제원</h2>
+          <table class="spec-table">
+            <tr><th>형식</th><td>90° V8 · 크로스플레인 크랭크축</td></tr>
+            <tr><th>배기량</th><td id="spec-displacement">–</td></tr>
+            <tr><th>보어 × 스트로크</th><td>87 × 78 mm</td></tr>
+            <tr><th>연소순서</th><td>1–8–4–3–6–5–7–2</td></tr>
+            <tr><th>밸브 구동</th><td>뱅크당 SOHC · 피거 팔로워 · 총 16밸브</td></tr>
+            <tr><th>캠축 회전</th><td>크랭크축의 1/2 속도</td></tr>
+            <tr><th>실린더 배치</th><td>좌 뱅크 1·3·5·7 / 우 뱅크 2·4·6·8</td></tr>
+          </table>
+        </section>
+
+        <section>
+          <h2>행정 범례</h2>
+          <div class="legend">
+            <span class="chip" style="--c: #3b82f6">흡기</span>
+            <span class="chip" style="--c: #eab308">압축</span>
+            <span class="chip" style="--c: #ef4444">폭발</span>
+            <span class="chip" style="--c: #9ca3af">배기</span>
+          </div>
+        </section>
+
+        <section>
+          <h2>실린더 정보</h2>
+          <div id="cyl-info" class="cyl-info">포커스 또는 발화 중인 실린더가 표시됩니다.</div>
+        </section>
+
+        <p class="note">
+          모든 부품의 운동은 크랭크 각도 θ 하나의 함수입니다 — 고정 1/240 s 적분 스텝으로
+          프레임률과 무관하게 동일한 기계 상태를 생성합니다.
+        </p>
+      </aside>
+
+      <!-- ============ 우측: 제어 패널 ============ -->
+      <aside id="control-panel" class="panel panel-right">
+        <section>
+          <h2>엔진</h2>
+          <div class="row">
+            <button id="btn-run" class="primary">시동</button>
+            <button id="btn-dir" title="크랭크 회전 방향 반전">↻ 정방향</button>
+          </div>
+          <label class="slider-label">
+            회전속도 <span id="rpm-val" class="val">800</span> RPM
+            <input id="rpm-slider" type="range" min="0" max="8000" step="50" value="800" />
+          </label>
+          <div class="row btn-group">
+            <span class="row-label">느린속도</span>
+            <button class="ts-btn" data-ts="0.1">0.1×</button>
+            <button class="ts-btn" data-ts="0.25">0.25×</button>
+            <button class="ts-btn" data-ts="0.5">0.5×</button>
+            <button class="ts-btn active" data-ts="1">1×</button>
+          </div>
+        </section>
+
+        <section>
+          <h2>크랭크 각도</h2>
+          <div class="row">
+            <button id="btn-angle-ctrl">각도 직접 제어</button>
+            <button id="btn-angle-minus" title="−1°">−1°</button>
+            <button id="btn-angle-plus" title="+1°">+1°</button>
+          </div>
+          <label class="slider-label">
+            θ (0–720°) <span id="angle-val" class="val">0°</span>
+            <input id="angle-slider" type="range" min="0" max="720" step="1" value="0" disabled />
+          </label>
+        </section>
+
+        <section>
+          <h2>표시 요소</h2>
+          <div class="checks">
+            <label><input type="checkbox" data-vis="block" checked /> 블록</label>
+            <label><input type="checkbox" data-vis="heads" checked /> 실린더 헤드</label>
+            <label><input type="checkbox" data-vis="pistons" checked /> 피스톤</label>
+            <label><input type="checkbox" data-vis="rods" checked /> 콘로딩</label>
+            <label><input type="checkbox" data-vis="crank" checked /> 크랭크축</label>
+            <label><input type="checkbox" data-vis="cams" checked /> 캠축</label>
+            <label><input type="checkbox" data-vis="valves" checked /> 밸브</label>
+            <label><input type="checkbox" data-vis="fx" checked /> 연소 이펙트</label>
+            <label><input type="checkbox" data-vis="intake" checked /> 흡기 매니폴드</label>
+            <label><input type="checkbox" data-vis="exhaust" checked /> 배기 매니폴드</label>
+          </div>
+          <label class="slider-label">
+            블록 불투명도 <span id="op-val" class="val">100%</span>
+            <input id="op-slider" type="range" min="10" max="100" step="1" value="100" />
+          </label>
+        </section>
+
+        <section>
+          <h2>검사 도구</h2>
+          <div class="row">
+            <button id="btn-explode">분해도</button>
+            <button id="btn-xray">X-ray</button>
+            <button id="btn-section">단면도</button>
+          </div>
+          <div class="row btn-group" id="focus-row">
+            <span class="row-label">실린더 포커스</span>
+            <button class="focus-btn active" data-cyl="0">없음</button>
+            <button class="focus-btn" data-cyl="1">1</button>
+            <button class="focus-btn" data-cyl="2">2</button>
+            <button class="focus-btn" data-cyl="3">3</button>
+            <button class="focus-btn" data-cyl="4">4</button>
+            <button class="focus-btn" data-cyl="5">5</button>
+            <button class="focus-btn" data-cyl="6">6</button>
+            <button class="focus-btn" data-cyl="7">7</button>
+            <button class="focus-btn" data-cyl="8">8</button>
+          </div>
+        </section>
+
+        <section>
+          <h2>카메라</h2>
+          <div class="row btn-group" id="cam-row">
+            <button class="cam-btn active" data-cam="full">전체</button>
+            <button class="cam-btn" data-cam="front">정면</button>
+            <button class="cam-btn" data-cam="side">측면</button>
+            <button class="cam-btn" data-cam="top">위</button>
+            <button class="cam-btn" data-cam="crank">크랭크 근접</button>
+            <button class="cam-btn" data-cam="track">실린더 추적</button>
+          </div>
+          <div class="row">
+            <button id="btn-autorotate">자동 회전 (발표 모드)</button>
+          </div>
+          <p class="note">좌클릭 드래그: 회전 · 휠: 확대/축소 · 우클릭 드래그: 이동</p>
+        </section>
+
+        <section>
+          <h2>사운드 · 캡처</h2>
+          <div class="row">
+            <button id="btn-audio">합성 사운드 켜기</button>
+            <input id="vol-slider" type="range" min="0" max="100" step="1" value="50" title="볼륨" />
+          </div>
+          <div class="row">
+            <button id="btn-shot">PNG 스크린샷</button>
+            <button id="btn-record">녹화 시작</button>
+          </div>
+          <p class="note">엔진음은 WebAudio로 실시간 합성한 소리이며 실제 녹음이 아닙니다.</p>
+        </section>
+      </aside>
+
+      <!-- ============ 상단 HUD ============ -->
+      <div id="hud-top"></div>
+
+      <div id="toast" class="hidden"></div>
+    </div>
+    <!-- entry is /src/main.js on purpose: the dev server transparently
+         transpiles the .js request from main.ts (and every transpiled import
+         already rewrites to .js), so the browser never requests a .ts URL —
+         some proxies mislabel .ts as video/mp2t and refuse module loading. -->
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

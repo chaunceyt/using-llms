@@ -1,0 +1,66 @@
+sandbox@43a8a3306102:~/evals$ LLAMA_EVAL_CACHE=/tmp/llm-eval-cache llm-eval   -server http://192.168.4.33:8000/v1    -model Qwen/Qwen4-35B-A3B-FP8   -dataset agentic   -dataset-source ./testdata/fix/test-sacb-agentic.parquet   -agentic-transcripts ./results/transcripts   -output ./results/
+  server 192.168.4.33:8000        [Qwen/Qwen4-35B-A3B-FP8]
+Processing 60 AGENTIC task(s) across 1 server(s)...
+  1/ 60  agentic_000_039      AGENTIC     2 findings from this week's triage. They ha...    scheduler-triage2-08 ok                           1847   N/A    n/a      ✓  [  1/  1, 1.000]  192.168.4.33:8000
+  2/ 60  agentic_000_031      AGENTIC     Three regressions reported against the sche...    scheduler-scheduler-regressions ok                           6655   N/A    n/a      ✓  [  2/  2, 1.000]  192.168.4.33:8000
+  3/ 60  agentic_000_027      AGENTIC     The wrong handler runs when two routes coul...    router-specificity-by-sum ok                           1237   N/A    n/a      ✓  [  3/  3, 1.000]  192.168.4.33:8000
+  4/ 60  agentic_000_018      AGENTIC     2 findings from this week's triage. They ha...    router-review2-09 ok                           2718   N/A    n/a      ✓  [  4/  4, 1.000]  192.168.4.33:8000
+  5/ 60  agentic_000_022      AGENTIC     3 findings from this week's triage. They ha...    router-review3-04 partial(11/17)               5106   N/A    n/a      ✗  [  4/  5, 0.800]  192.168.4.33:8000
+  6/ 60  agentic_000_057      AGENTIC     3 findings from this week's triage. They ha...    scheduler-triage3-25 ok                           3716   N/A    n/a      ✓  [  5/  6, 0.833]  192.168.4.33:8000
+  7/ 60  agentic_000_006      AGENTIC     A bug in one of our middlewares corrupted a...    router-middleware-reentrancy ok                           21210  N/A    n/a      ✓  [  6/  7, 0.857]  192.168.4.33:8000
+  8/ 60  agentic_000_029      AGENTIC     Three findings from last night's incident r...    scheduler-incident-triage ok                           4491   N/A    n/a      ✓  [  7/  8, 0.875]  192.168.4.33:8000
+  9/ 60  agentic_000_035      AGENTIC     2 findings from this week's triage. They ha...    scheduler-triage2-04 ok                           6305   N/A    n/a      ✓  [  8/  9, 0.889]  192.168.4.33:8000
+ 10/ 60  agentic_000_055      AGENTIC     3 findings from this week's triage. They ha...    scheduler-triage3-22 partial(12/16)               5151   N/A    n/a      ✗  [  8/ 10, 0.800]  192.168.4.33:8000
+ 11/ 60  agentic_000_043      AGENTIC     2 findings from this week's triage. They ha...    scheduler-triage2-12 ok                           3572   N/A    n/a      ✓  [  9/ 11, 0.818]  192.168.4.33:8000
+ 12/ 60  agentic_000_005      AGENTIC     The router picks the least specific route t...    router-match-order-reversed ok                           3779   N/A    n/a      ✓  [ 10/ 12, 0.833]  192.168.4.33:8000
+ 13/ 60  agentic_000_023      AGENTIC     3 findings from this week's triage. They ha...    router-review3-07 partial(15/24)               6418   N/A    n/a      ✗  [ 10/ 13, 0.769]  192.168.4.33:8000
+ 14/ 60  agentic_000_051      AGENTIC     3 findings from this week's triage. They ha...    scheduler-triage3-12 partial(7/10)                6039   N/A    n/a      ✗  [ 10/ 14, 0.714]  192.168.4.33:8000
+ 15/ 60  agentic_000_001      AGENTIC     Registering the same route twice is silentl...    router-duplicate-route-undetected ok                           3593   N/A    n/a      ✓  [ 11/ 15, 0.733]  192.168.4.33:8000
+ 16/ 60  agentic_000_017      AGENTIC     2 findings from this week's triage. They ha...    router-review2-08 ok                           8781   N/A    n/a      ✓  [ 12/ 16, 0.750]  192.168.4.33:8000
+ 17/ 60  agentic_000_026      AGENTIC     Three regressions in the router, from separ...    router-routing-regressions ok                           2520   N/A    n/a      ✓  [ 13/ 17, 0.765]  192.168.4.33:8000
+ 18/ 60  agentic_000_030      AGENTIC     Two problems with retries, reported togethe...    scheduler-retry-subsystem-broken ok                           4204   N/A    n/a      ✓  [ 14/ 18, 0.778]  192.168.4.33:8000
+ 19/ 60  agentic_000_002      AGENTIC     Header lookups miss depending on which clie...    router-header-case-sensitive ok                           2150   N/A    n/a      ✓  [ 15/ 19, 0.789]  192.168.4.33:8000
+ 20/ 60  agentic_000_053      AGENTIC     3 findings from this week's triage. They ha...    scheduler-triage3-17 partial(10/18)               17615  N/A    n/a      ✗  [ 15/ 20, 0.750]  192.168.4.33:8000
+ 21/ 60  agentic_000_042      AGENTIC     2 findings from this week's triage. They ha...    scheduler-triage2-11 ok                           1228   N/A    n/a      ✓  [ 16/ 21, 0.762]  192.168.4.33:8000
+ 22/ 60  agentic_000_048      AGENTIC     3 findings from this week's triage. They ha...    scheduler-triage3-07 partial(11/14)               3625   N/A    n/a      ✗  [ 16/ 22, 0.727]  192.168.4.33:8000
+ 23/ 60  agentic_000_025      AGENTIC     3 findings from this week's triage. They ha...    router-review3-11 ok                           1186   N/A    n/a      ✓  [ 17/ 23, 0.739]  192.168.4.33:8000
+ 24/ 60  agentic_000_054      AGENTIC     3 findings from this week's triage. They ha...    scheduler-triage3-19 partial(6/13)                3376   N/A    n/a      ✗  [ 17/ 24, 0.708]  192.168.4.33:8000
+ 25/ 60  agentic_000_045      AGENTIC     3 findings from this week's triage. They ha...    scheduler-triage3-03 partial(13/16)               8453   N/A    n/a      ✗  [ 17/ 25, 0.680]  192.168.4.33:8000
+ 26/ 60  agentic_000_036      AGENTIC     2 findings from this week's triage. They ha...    scheduler-triage2-05 ok                           16577  N/A    n/a      ✓  [ 18/ 26, 0.692]  192.168.4.33:8000
+ 27/ 60  agentic_000_037      AGENTIC     2 findings from this week's triage. They ha...    scheduler-triage2-06 ok                           5610   N/A    n/a      ✓  [ 19/ 27, 0.704]  192.168.4.33:8000
+ 28/ 60  agentic_000_004      AGENTIC     Our hottest routes keep falling out of the ...    router-lru-recency-on-read ok                           1283   N/A    n/a      ✓  [ 20/ 28, 0.714]  192.168.4.33:8000
+ 29/ 60  agentic_000_047      AGENTIC     3 findings from this week's triage. They ha...    scheduler-triage3-06 partial(11/14)               6317   N/A    n/a      ✗  [ 20/ 29, 0.690]  192.168.4.33:8000
+ 30/ 60  agentic_000_059      AGENTIC     4 findings from this week's triage. They ha...    scheduler-triage4-09 ok                           12604  N/A    n/a      ✓  [ 21/ 30, 0.700]  192.168.4.33:8000
+ 31/ 60  agentic_000_041      AGENTIC     2 findings from this week's triage. They ha...    scheduler-triage2-10 ok                           4813   N/A    n/a      ✓  [ 22/ 31, 0.710]  192.168.4.33:8000
+ 32/ 60  agentic_000_021      AGENTIC     2 findings from this week's triage. They ha...    router-review2-12 ok                           2568   N/A    n/a      ✓  [ 23/ 32, 0.719]  192.168.4.33:8000
+ 33/ 60  agentic_000_009      AGENTIC     Multi-select filters only ever apply the la...    router-query-repeats-lost ok                           824    N/A    n/a      ✓  [ 24/ 33, 0.727]  192.168.4.33:8000
+ 34/ 60  agentic_000_013      AGENTIC     2 findings from this week's triage. They ha...    router-review2-04 partial(11/17)               652    N/A    n/a      ✗  [ 24/ 34, 0.706]  192.168.4.33:8000
+ 35/ 60  agentic_000_024      AGENTIC     3 findings from this week's triage. They ha...    router-review3-10 partial(11/12)               3564   N/A    n/a      ✗  [ 24/ 35, 0.686]  192.168.4.33:8000
+ 36/ 60  agentic_000_007      AGENTIC     Content negotiation ignores what the client...    router-negotiate-tiebreak ok                           653    N/A    n/a      ✓  [ 25/ 36, 0.694]  192.168.4.33:8000
+ 37/ 60  agentic_000_050      AGENTIC     3 findings from this week's triage. They ha...    scheduler-triage3-11 regressed                    6090   N/A    n/a      ✗  [ 25/ 37, 0.676]  192.168.4.33:8000
+ 38/ 60  agentic_000_019      AGENTIC     2 findings from this week's triage. They ha...    router-review2-10 ok                           8022   N/A    n/a      ✓  [ 26/ 38, 0.684]  192.168.4.33:8000
+ 39/ 60  agentic_000_016      AGENTIC     2 findings from this week's triage. They ha...    router-review2-07 ok                           1396   N/A    n/a      ✓  [ 27/ 39, 0.692]  192.168.4.33:8000
+ 40/ 60  agentic_000_049      AGENTIC     3 findings from this week's triage. They ha...    scheduler-triage3-09 partial(10/18)               4840   N/A    n/a      ✗  [ 27/ 40, 0.675]  192.168.4.33:8000
+ 41/ 60  agentic_000_032      AGENTIC     2 findings from this week's triage. They ha...    scheduler-triage2-01 ok                           12135  N/A    n/a      ✓  [ 28/ 41, 0.683]  192.168.4.33:8000
+ 42/ 60  agentic_000_033      AGENTIC     2 findings from this week's triage. They ha...    scheduler-triage2-02 ok                           9014   N/A    n/a      ✓  [ 29/ 42, 0.690]  192.168.4.33:8000
+ 43/ 60  agentic_000_000      AGENTIC     Three findings from this week's API review....    router-api-review-findings ok                           2450   N/A    n/a      ✓  [ 30/ 43, 0.698]  192.168.4.33:8000
+ 44/ 60  agentic_000_052      AGENTIC     3 findings from this week's triage. They ha...    scheduler-triage3-14 partial(10/19)               15995  N/A    n/a      ✗  [ 30/ 44, 0.682]  192.168.4.33:8000
+ 45/ 60  agentic_000_011      AGENTIC     2 findings from this week's triage. They ha...    router-review2-02 partial(7/12)                6086   N/A    n/a      ✗  [ 30/ 45, 0.667]  192.168.4.33:8000
+ 46/ 60  agentic_000_028      AGENTIC     Our static file route stopped serving anyth...    router-wildcard-remainder partial(3/4)                 3427   N/A    n/a      ✗  [ 30/ 46, 0.652]  192.168.4.33:8000
+ 47/ 60  agentic_000_012      AGENTIC     2 findings from this week's triage. They ha...    router-review2-03 partial(6/11)                6634   N/A    n/a      ✗  [ 30/ 47, 0.638]  192.168.4.33:8000
+ 48/ 60  agentic_000_040      AGENTIC     2 findings from this week's triage. They ha...    scheduler-triage2-09 ok                           2285   N/A    n/a      ✓  [ 31/ 48, 0.646]  192.168.4.33:8000
+ 49/ 60  agentic_000_044      AGENTIC     3 findings from this week's triage. They ha...    scheduler-triage3-02 ok                           9127   N/A    n/a      ✓  [ 32/ 49, 0.653]  192.168.4.33:8000
+ 50/ 60  agentic_000_058      AGENTIC     3 findings from this week's triage. They ha...    scheduler-triage3-26 ok                           2139   N/A    n/a      ✓  [ 33/ 50, 0.660]  192.168.4.33:8000
+ 51/ 60  agentic_000_008      AGENTIC     Two content-negotiation problems, likely se...    router-negotiation-and-headers ok                           756    N/A    n/a      ✓  [ 34/ 51, 0.667]  192.168.4.33:8000
+ 52/ 60  agentic_000_046      AGENTIC     3 findings from this week's triage. They ha...    scheduler-triage3-04 partial(10/21)               6277   N/A    n/a      ✗  [ 34/ 52, 0.654]  192.168.4.33:8000
+ 53/ 60  agentic_000_034      AGENTIC     2 findings from this week's triage. They ha...    scheduler-triage2-03 ok                           5916   N/A    n/a      ✓  [ 35/ 53, 0.660]  192.168.4.33:8000
+ 54/ 60  agentic_000_010      AGENTIC     2 findings from this week's triage. They ha...    router-review2-01 partial(11/14)               4015   N/A    n/a      ✗  [ 35/ 54, 0.648]  192.168.4.33:8000
+ 55/ 60  agentic_000_015      AGENTIC     2 findings from this week's triage. They ha...    router-review2-06 partial(6/14)                1340   N/A    n/a      ✗  [ 35/ 55, 0.636]  192.168.4.33:8000
+ 56/ 60  agentic_000_020      AGENTIC     2 findings from this week's triage. They ha...    router-review2-11 ok                           439    N/A    n/a      ✓  [ 36/ 56, 0.643]  192.168.4.33:8000
+ 57/ 60  agentic_000_003      AGENTIC     Reading a header can change it.            ...    router-headers-all-aliases ok                           3468   N/A    n/a      ✓  [ 37/ 57, 0.649]  192.168.4.33:8000
+ 58/ 60  agentic_000_038      AGENTIC     2 findings from this week's triage. They ha...    scheduler-triage2-07 ok                           4155   N/A    n/a      ✓  [ 38/ 58, 0.655]  192.168.4.33:8000
+ 59/ 60  agentic_000_014      AGENTIC     2 findings from this week's triage. They ha...    router-review2-05 partial(13/21)               2732   N/A    n/a      ✗  [ 38/ 59, 0.644]  192.168.4.33:8000
+ 60/ 60  agentic_000_056      AGENTIC     3 findings from this week's triage. They ha...    scheduler-triage3-24 ok                           7453   N/A    n/a      ✓  [ 39/ 60, 0.650]  192.168.4.33:8000
+============================================================
+Results: 39/60 correct (65.0%) [52.4%, 75.8%]
+============================================================

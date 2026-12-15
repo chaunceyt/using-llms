@@ -1,0 +1,45 @@
+id: llm-work
+display_name: LLM-Work
+description: LLM Work on llama.cpp
+category: inference
+inference_capable: true
+credentials:
+  - name: api_key
+    description: ANTHROPIC key
+    env_vars: [ANTHROPIC_AUTH_TOKEN]
+    required: true
+    auth_style: bearer
+    header_name: authorization
+discovery:
+  credentials: [api_key]
+endpoints:
+  - host: 192.168.4.24  
+    port: 8899
+    protocol: rest
+    access: read-write
+    enforcement: enforce
+  - host: 192.168.4.24
+    port: 9999
+    protocol: rest
+    access: read-write
+    enforcement: enforce
+  - host: 192.168.4.24
+    port: 9991
+    protocol: rest
+    access: read-write
+    enforcement: enforce
+  - host: 192.168.4.24
+    port: 9993
+    protocol: rest
+    access: read-write
+    enforcement: enforce
+  - host: 192.168.4.33
+    port: 8000
+    protocol: rest
+    access: read-write
+    enforcement: enforce
+binaries: 
+  - path: /usr/local/bin/claude
+  - path: /usr/bin/curl
+  - path: /sandbox/bin/harness
+  - path: /sandbox/bin/llm-eval
