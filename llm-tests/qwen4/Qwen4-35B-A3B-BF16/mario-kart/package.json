@@ -1,0 +1,12 @@
+{
+  "name": "turbo-kart",
+  "version": "1.0.0",
+  "description": "A Mario Kart-style racing game built with a Three.js-compatible API (vendored, offline-friendly)",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "serve": "python3 -m http.server 8080",
+    "check": "find src vendor tests -name '*.js' -o -name '*.mjs' | xargs -I{} node --check {}",
+    "test": "node --test tests/*.test.mjs"
+  }
+}

@@ -1,0 +1,1221 @@
+/* ============================================================================
+   TURBO KART — UI stylesheet (Agent A5). All HUD + menu styling.
+   Injected by main.js via <link rel="stylesheet" href="./src/ui/styles.css">.
+   No external fonts/images — system stack, CSS art, keyframe animations.
+   Scales from 1280x720 up using vmin where sensible.
+   ========================================================================== */
+
+:root {
+  --tk-glass: rgba(14, 17, 34, 0.62);
+  --tk-glass-strong: rgba(10, 12, 26, 0.82);
+  --tk-edge: rgba(160, 180, 255, 0.22);
+  --tk-edge-hot: rgba(255, 209, 102, 0.65);
+  --tk-ink: #eef2ff;
+  --tk-ink-dim: #9aa6cc;
+  --tk-accent: #ffd166;
+  --tk-accent2: #4cc9f0;
+  --tk-hot: #ff5d5d;
+  --tk-font: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --tk-radius: 14px;
+}
+
+/* ---------------------------------------------------------------------------
+   Shared bits
+   --------------------------------------------------------------------------- */
+
+.tk-panel {
+  background: var(--tk-glass);
+  border: 1px solid var(--tk-edge);
+  border-radius: var(--tk-radius);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 4px 18px rgba(0, 0, 10, 0.35);
+}
+
+@keyframes tk-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.55; transform: scale(0.985); }
+}
+
+@keyframes tk-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes tk-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0.15; }
+}
+
+@keyframes tk-pop-in {
+  0% { transform: scale(2.4); opacity: 0; }
+  55% { transform: scale(0.92); opacity: 1; }
+  75% { transform: scale(1.06); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes tk-flash-fade {
+  0% { opacity: 0.9; }
+  100% { opacity: 0; }
+}
+
+@keyframes tk-shine {
+  0% { background-position: -180% center; }
+  60%, 100% { background-position: 220% center; }
+}
+
+@keyframes tk-float-up {
+  0% { transform: translateY(12vh) rotate(0deg); opacity: 0; }
+  12% { opacity: 0.5; }
+  88% { opacity: 0.5; }
+  100% { transform: translateY(-110vh) rotate(300deg); opacity: 0; }
+}
+
+@keyframes tk-go-zoom {
+  0% { transform: scale(0.4); opacity: 0; }
+  18% { transform: scale(1.25); opacity: 1; }
+  32% { transform: scale(1); }
+  70% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+
+@keyframes tk-place-flash-kf {
+  0% { transform: scale(1.55); filter: brightness(2.2); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+
+@keyframes tk-mini-flash-kf {
+  0% { box-shadow: 0 0 0 0 rgba(255, 209, 102, 0.9), 0 4px 18px rgba(0,0,10,0.35); }
+  100% { box-shadow: 0 0 26px 10px rgba(255, 209, 102, 0), 0 4px 18px rgba(0,0,10,0.35); }
+}
+
+/* ---------------------------------------------------------------------------
+   HUD root — never intercepts the pointer
+   --------------------------------------------------------------------------- */
+
+.tk-hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none !important;
+  font-family: var(--tk-font);
+  color: var(--tk-ink);
+  user-select: none;
+  -webkit-user-select: none;
+  z-index: 10;
+}
+
+/* ---------------------------------------------------------------------------
+   Top-left: lap + time
+   --------------------------------------------------------------------------- */
+
+.tk-hud-topleft {
+  position: absolute;
+  top: 2.2vmin;
+  left: 2.2vmin;
+  padding: 1.1vmin 1.8vmin;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2vmin;
+  min-width: 9vmin;
+}
+
+.tk-lap {
+  font-size: 2.6vmin;
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: 0.06em;
+  line-height: 1.1;
+}
+
+.tk-lap-final {
+  color: var(--tk-accent);
+  text-shadow: 0 0 12px rgba(255, 209, 102, 0.75);
+  animation: tk-pulse 0.9s ease-in-out infinite;
+}
+
+.tk-time {
+  font-size: 1.9vmin;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--tk-ink-dim);
+  letter-spacing: 0.04em;
+}
+
+/* ---------------------------------------------------------------------------
+   Top-right: place + minimap
+   --------------------------------------------------------------------------- */
+
+.tk-hud-topright {
+  position: absolute;
+  top: 2.2vmin;
+  right: 2.2vmin;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1vmin;
+}
+
+.tk-place {
+  font-size: 3.4vmin;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.02em;
+  padding: 0.5vmin 1.6vmin;
+  background: var(--tk-glass);
+  border: 1px solid var(--tk-edge);
+  border-radius: var(--tk-radius);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  text-shadow: 0 2px 6px rgba(0, 0, 10, 0.6);
+}
+
+.tk-place-flash { animation: tk-place-flash-kf 0.4s ease-out; }
+
+.tk-place-1 { color: #ffd700; text-shadow: 0 0 14px rgba(255, 215, 0, 0.8); }
+.tk-place-2 { color: #d7dce6; text-shadow: 0 0 12px rgba(215, 220, 230, 0.7); }
+.tk-place-3 { color: #e0955c; text-shadow: 0 0 12px rgba(224, 149, 92, 0.7); }
+
+.tk-minimap-wrap {
+  padding: 0.8vmin;
+  border-radius: 16px;
+}
+
+.tk-minimap {
+  display: block;
+  width: 17.5vmin;
+  height: 17.5vmin;
+}
+
+/* ---------------------------------------------------------------------------
+   Left edge: standings strip
+   --------------------------------------------------------------------------- */
+
+.tk-standings {
+  position: absolute;
+  left: 2.2vmin;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45vmin;
+  padding: 1vmin 1.2vmin;
+  background: rgba(10, 12, 26, 0.42);
+  border: 1px solid rgba(160, 180, 255, 0.14);
+  border-radius: var(--tk-radius);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.tk-stand-row {
+  display: grid;
+  grid-template-columns: 2.4vmin 1.5vmin 11vmin 2.6vmin;
+  align-items: center;
+  gap: 0.7vmin;
+  font-size: 1.55vmin;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--tk-ink-dim);
+}
+
+.tk-stand-player {
+  color: var(--tk-ink);
+  font-weight: 800;
+}
+
+.tk-stand-player .tk-stand-name {
+  color: var(--tk-accent);
+}
+
+.tk-stand-place {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.tk-stand-chip {
+  width: 1.5vmin;
+  height: 1.5vmin;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.5);
+}
+
+.tk-stand-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tk-stand-lap {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------------------------
+   Bottom-left: item slot
+   --------------------------------------------------------------------------- */
+
+.tk-item-slot {
+  position: absolute;
+  left: 2.6vmin;
+  bottom: 2.6vmin;
+  width: 11vmin;
+  height: 11vmin;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2.2vmin;
+  background: var(--tk-glass-strong);
+  border: 2px solid var(--tk-edge);
+}
+
+.tk-item-icon {
+  font-size: 6.4vmin;
+  line-height: 1;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 10, 0.7));
+}
+
+.tk-item-roulette .tk-item-icon {
+  display: inline-block;
+  animation: tk-spin 0.28s linear infinite;
+  color: var(--tk-accent);
+}
+
+.tk-item-held {
+  border-color: var(--tk-edge-hot);
+  box-shadow: 0 0 18px rgba(255, 209, 102, 0.35), 0 4px 18px rgba(0, 0, 10, 0.35);
+}
+
+.tk-mini-flash {
+  animation: tk-mini-flash-kf 0.35s ease-out;
+}
+
+/* ---------------------------------------------------------------------------
+   Bottom-right: speedometer
+   --------------------------------------------------------------------------- */
+
+.tk-speedo-wrap {
+  position: absolute;
+  right: 2.6vmin;
+  bottom: 2.6vmin;
+  width: 17.5vmin;
+  height: 17.5vmin;
+  border-radius: 50%;
+}
+
+.tk-speedo {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.tk-speedo-digital {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4.6vmin;
+  text-align: center;
+  font-size: 3.4vmin;
+  font-weight: 900;
+  font-style: italic;
+  font-variant-numeric: tabular-nums;
+  color: var(--tk-ink);
+  text-shadow: 0 0 10px rgba(140, 170, 255, 0.55);
+  pointer-events: none;
+}
+
+.tk-speedo-unit {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2.9vmin;
+  text-align: center;
+  font-size: 1.35vmin;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--tk-ink-dim);
+  pointer-events: none;
+}
+
+.tk-boosting .tk-speedo-digital {
+  color: #ffcf87;
+  text-shadow: 0 0 16px rgba(255, 159, 28, 0.95);
+}
+
+/* ---------------------------------------------------------------------------
+   Center overlays: countdown / GO / wrong way / finish / flash
+   --------------------------------------------------------------------------- */
+
+.tk-countdown {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  font-size: 24vmin;
+  font-weight: 900;
+  font-style: italic;
+  color: var(--tk-accent);
+  text-shadow:
+    0 0 30px rgba(255, 209, 102, 0.8),
+    0 6px 0 rgba(120, 60, 0, 0.55),
+    0 12px 34px rgba(0, 0, 10, 0.8);
+  pointer-events: none;
+}
+
+.tk-countdown.tk-on { display: flex; }
+
+.tk-countdown-pop {
+  animation: tk-pop-in 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+.tk-go {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  font-size: 20vmin;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.04em;
+  color: #7CFC9A;
+  text-shadow:
+    0 0 40px rgba(90, 255, 140, 0.9),
+    0 8px 0 rgba(0, 90, 30, 0.5),
+    0 14px 40px rgba(0, 0, 10, 0.8);
+  pointer-events: none;
+}
+
+.tk-go::before { content: "GO!"; }
+.tk-go.tk-on { display: flex; }
+
+.tk-go-flash { animation: tk-go-zoom 1.1s ease-out both; }
+
+.tk-wrongway {
+  position: absolute;
+  top: 26%;
+  left: 0;
+  right: 0;
+  display: none;
+  text-align: center;
+  font-size: 5.4vmin;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.12em;
+  color: #ff4757;
+  text-shadow: 0 0 24px rgba(255, 71, 87, 0.85), 0 4px 12px rgba(0, 0, 10, 0.8);
+  animation: tk-blink 0.62s steps(1) infinite;
+  pointer-events: none;
+}
+
+.tk-wrongway.tk-on { display: block; }
+
+.tk-finish-banner {
+  position: absolute;
+  top: 34%;
+  left: 0;
+  right: 0;
+  display: none;
+  text-align: center;
+  font-size: 7.5vmin;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.03em;
+  color: #fff;
+  background: linear-gradient(100deg, transparent 8%, rgba(255, 209, 102, 0.28) 50%, transparent 92%);
+  padding: 2.4vmin 0;
+  text-shadow: 0 0 30px rgba(255, 209, 102, 0.9), 0 6px 18px rgba(0, 0, 10, 0.85);
+  pointer-events: none;
+}
+
+.tk-finish-banner.tk-on { display: block; }
+
+.tk-finish-pop { animation: tk-pop-in 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+
+.tk-flash {
+  position: absolute;
+  inset: 0;
+  background: #ffffff;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tk-flash-go { animation: tk-flash-fade 0.55s ease-out both; }
+
+/* ---------------------------------------------------------------------------
+   MENUS root + screens
+   --------------------------------------------------------------------------- */
+
+.tk-menus {
+  position: fixed;
+  inset: 0;
+  font-family: var(--tk-font);
+  color: var(--tk-ink);
+  user-select: none;
+  -webkit-user-select: none;
+  z-index: 20;
+}
+
+.tk-screen {
+  position: absolute;
+  inset: 0;
+  display: none; /* JS toggles inline to flex */
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.2vmin;
+  overflow: hidden;
+}
+
+.tk-opaque {
+  background:
+    radial-gradient(120% 90% at 50% -10%, #232a52 0%, #141833 46%, #0a0d1f 100%);
+}
+
+.tk-translucent {
+  background: rgba(8, 10, 20, 0.72);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+
+.tk-screen-title { padding: 0; gap: 0; }
+
+/* ---- title ---------------------------------------------------------------- */
+
+.tk-title-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.tk-float {
+  position: absolute;
+  width: 7vmin;
+  height: 7vmin;
+  border-radius: 22%;
+  opacity: 0;
+  animation: tk-float-up linear infinite;
+  filter: blur(1px);
+}
+
+.tk-float-0 { background: rgba(255, 209, 102, 0.4); }
+.tk-float-1 { background: rgba(76, 201, 240, 0.35); border-radius: 50%; }
+.tk-float-2 { background: rgba(255, 93, 93, 0.32); transform: rotate(20deg); }
+
+.tk-title-content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.8vmin;
+  text-align: center;
+  cursor: pointer;
+}
+
+.tk-logo-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.tk-logo {
+  font-size: 13vmin;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.015em;
+  line-height: 1;
+  background: linear-gradient(180deg, #fff7d6 0%, #ffd166 38%, #ff9f1c 62%, #ff6d00 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter:
+    drop-shadow(0 3px 0 #7a3b00)
+    drop-shadow(0 8px 0 rgba(60, 25, 0, 0.65))
+    drop-shadow(0 16px 34px rgba(0, 0, 10, 0.85));
+  transform: skewX(-4deg);
+}
+
+/* animated shine sweep: identical text, white highlight clipped to glyphs */
+.tk-logo-shine {
+  position: absolute;
+  inset: 0;
+  font-size: 13vmin;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.015em;
+  line-height: 1;
+  transform: skewX(-4deg);
+  pointer-events: none;
+  background: linear-gradient(105deg,
+    transparent 40%,
+    rgba(255, 255, 255, 0.95) 50%,
+    transparent 60%);
+  background-size: 250% 100%;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: tk-shine 3.4s ease-in-out infinite;
+}
+
+.tk-subtitle {
+  font-size: 2.6vmin;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--tk-accent2);
+  text-shadow: 0 0 18px rgba(76, 201, 240, 0.55);
+}
+
+.tk-title-prompt {
+  margin-top: 5vmin;
+  font-size: 2.9vmin;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--tk-ink);
+  animation: tk-pulse 1.5s ease-in-out infinite;
+  cursor: pointer;
+}
+
+.tk-version {
+  position: absolute;
+  bottom: 2vmin;
+  right: 2.4vmin;
+  font-size: 1.5vmin;
+  color: var(--tk-ink-dim);
+  opacity: 0.75;
+  letter-spacing: 0.05em;
+}
+
+/* ---- shared screen headers ------------------------------------------------- */
+
+.tk-header {
+  margin: 0;
+  font-size: 5.6vmin;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.06em;
+  background: linear-gradient(180deg, #ffffff, #aeb9e8);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 10, 0.7));
+}
+
+.tk-screen-sub {
+  font-size: 2vmin;
+  color: var(--tk-ink-dim);
+  letter-spacing: 0.06em;
+  margin-top: -0.8vmin;
+}
+
+/* ---- buttons ---------------------------------------------------------------- */
+
+.tk-btn {
+  font-family: var(--tk-font);
+  font-size: 2.2vmin;
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: 0.05em;
+  color: var(--tk-ink);
+  background: var(--tk-glass-strong);
+  border: 1px solid var(--tk-edge);
+  border-radius: 999px;
+  padding: 1.3vmin 3.4vmin;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+}
+
+.tk-btn:hover {
+  transform: translateY(-2px) scale(1.03);
+  border-color: var(--tk-edge-hot);
+}
+
+.tk-btn-primary {
+  background: linear-gradient(180deg, #ffd97a, #ff9f1c);
+  color: #3a2200;
+  border-color: rgba(255, 235, 180, 0.8);
+  box-shadow: 0 6px 22px rgba(255, 159, 28, 0.35);
+}
+
+.tk-btn-primary:hover {
+  box-shadow: 0 10px 30px rgba(255, 159, 28, 0.55);
+}
+
+.tk-btn-ghost {
+  background: transparent;
+  color: var(--tk-ink-dim);
+}
+
+.tk-btn-ghost:hover { color: var(--tk-ink); }
+
+.tk-nav-focus {
+  outline: 3px solid var(--tk-accent2);
+  outline-offset: 3px;
+  box-shadow: 0 0 22px rgba(76, 201, 240, 0.55);
+  transform: scale(1.04);
+}
+
+.tk-btn-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6vmin;
+  align-items: stretch;
+}
+
+.tk-btn-row {
+  display: flex;
+  gap: 1.8vmin;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* ---- track select -------------------------------------------------------------- */
+
+.tk-track-row {
+  display: flex;
+  gap: 2.4vmin;
+  justify-content: center;
+  align-items: stretch;
+}
+
+.tk-card {
+  font-family: var(--tk-font);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9vmin;
+  padding: 1.8vmin;
+  border-radius: 18px;
+  border: 2px solid var(--tk-edge);
+  background: var(--tk-glass-strong);
+  color: var(--tk-ink);
+  cursor: pointer;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+  text-align: center;
+}
+
+.tk-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(200, 215, 255, 0.5);
+}
+
+.tk-card.tk-selected {
+  transform: translateY(-6px) scale(1.04);
+  border-color: var(--tk-accent);
+  box-shadow:
+    0 0 0 3px rgba(255, 209, 102, 0.35),
+    0 0 34px rgba(255, 209, 102, 0.4),
+    0 14px 34px rgba(0, 0, 10, 0.6);
+}
+
+.tk-track-card { width: 26vmin; }
+
+.tk-track-art {
+  width: 100%;
+  height: 13vmin;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+}
+
+/* theme gradients */
+.tk-theme-sunset .tk-track-art {
+  background: linear-gradient(160deg, #ff9a5a 0%, #ff5d73 45%, #7b2d8b 100%);
+}
+.tk-theme-lagoon .tk-track-art {
+  background: linear-gradient(160deg, #7ef0d4 0%, #35b6e0 50%, #1668b3 100%);
+}
+.tk-theme-peaks .tk-track-art {
+  background: linear-gradient(160deg, #dfe9ff 0%, #8fb4e8 45%, #3d5a99 100%);
+}
+
+/* CSS "track shape" hint: a skewed rounded loop */
+.tk-track-shape {
+  width: 9vmin;
+  height: 8vmin;
+  border: 1.1vmin solid rgba(255, 255, 255, 0.85);
+  border-radius: 46% 54% 60% 40% / 55% 45% 55% 45%;
+  transform: rotate(-14deg);
+  box-shadow: 0 0 14px rgba(255, 255, 255, 0.35), inset 0 0 10px rgba(255, 255, 255, 0.25);
+}
+
+.tk-theme-peaks .tk-track-shape { border-radius: 30% 70% 40% 60% / 60% 30% 70% 40%; transform: rotate(10deg); }
+.tk-theme-lagoon .tk-track-shape { border-radius: 60% 40% 55% 45% / 40% 60% 40% 60%; transform: rotate(-4deg); }
+
+.tk-track-name {
+  font-size: 2.5vmin;
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: 0.03em;
+}
+
+.tk-track-tag {
+  font-size: 1.7vmin;
+  color: var(--tk-ink-dim);
+  min-height: 2.2vmin;
+}
+
+.tk-track-stars {
+  font-size: 2vmin;
+  color: var(--tk-accent);
+  letter-spacing: 0.2em;
+  text-shadow: 0 0 10px rgba(255, 209, 102, 0.6);
+}
+
+/* selectors */
+
+.tk-select-row {
+  display: flex;
+  gap: 4vmin;
+  align-items: flex-end;
+}
+
+.tk-select-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9vmin;
+}
+
+.tk-select-label {
+  font-size: 1.6vmin;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  color: var(--tk-ink-dim);
+}
+
+.tk-seg {
+  display: flex;
+  gap: 0.6vmin;
+  padding: 0.6vmin;
+  background: rgba(10, 12, 26, 0.6);
+  border: 1px solid var(--tk-edge);
+  border-radius: 999px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.tk-seg.tk-zone-on {
+  border-color: var(--tk-accent2);
+  box-shadow: 0 0 16px rgba(76, 201, 240, 0.4);
+}
+
+.tk-seg-btn {
+  font-family: var(--tk-font);
+  font-size: 1.9vmin;
+  font-weight: 800;
+  color: var(--tk-ink-dim);
+  background: transparent;
+  border: none;
+  border-radius: 999px;
+  padding: 0.8vmin 2.2vmin;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease, transform 0.12s ease;
+}
+
+.tk-seg-btn:hover { color: var(--tk-ink); transform: scale(1.06); }
+
+.tk-seg-btn.tk-seg-on {
+  background: linear-gradient(180deg, #ffd97a, #ff9f1c);
+  color: #3a2200;
+  box-shadow: 0 3px 12px rgba(255, 159, 28, 0.45);
+}
+
+.tk-track-go { margin-top: 0.6vmin; }
+
+/* ---- character select ------------------------------------------------------------ */
+
+.tk-char-row {
+  display: flex;
+  gap: 1.8vmin;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.tk-char-card {
+  width: 15.5vmin;
+  padding: 1.6vmin 1.2vmin;
+  --char-color: #e63946;
+  --char-accent: #ffd166;
+}
+
+/* kart icon (CSS art) */
+.tk-char-kart {
+  position: relative;
+  width: 11vmin;
+  height: 6.4vmin;
+  margin-bottom: 0.6vmin;
+}
+
+.tk-char-kart-body {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 22%;
+  height: 52%;
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--char-color) 100%, white 28%),
+    var(--char-color) 55%,
+    color-mix(in srgb, var(--char-color) 70%, black 30%));
+  border-radius: 42% 58% 34% 34% / 70% 70% 30% 30%;
+  box-shadow: 0 3px 10px rgba(0, 0, 10, 0.55), inset 0 2px 4px rgba(255, 255, 255, 0.35);
+}
+
+.tk-char-kart-helmet {
+  position: absolute;
+  left: 50%;
+  bottom: 62%;
+  width: 30%;
+  height: 46%;
+  transform: translateX(-50%);
+  background: radial-gradient(circle at 34% 30%,
+    color-mix(in srgb, var(--char-accent) 100%, white 45%),
+    var(--char-accent) 60%,
+    color-mix(in srgb, var(--char-accent) 65%, black 35%));
+  border-radius: 50% 50% 42% 42%;
+  box-shadow: 0 2px 6px rgba(0, 0, 10, 0.5);
+}
+
+.tk-char-kart-wheel {
+  position: absolute;
+  width: 24%;
+  height: 46%;
+  bottom: 0;
+  background: radial-gradient(circle at 40% 35%, #4a4f66, #14161f 70%);
+  border-radius: 50%;
+  border: 0.35vmin solid #0a0b12;
+  box-shadow: inset 0 0 0 0.55vmin #2c3044;
+}
+
+.tk-char-kart-wheel-fl { left: 4%; }
+.tk-char-kart-wheel-fr { right: 4%; }
+.tk-char-kart-wheel-bl { left: 20%; bottom: -6%; opacity: 0.55; transform: scale(0.85); }
+.tk-char-kart-wheel-br { right: 20%; bottom: -6%; opacity: 0.55; transform: scale(0.85); }
+
+.tk-char-name {
+  font-size: 2.3vmin;
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: 0.04em;
+}
+
+.tk-char-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5vmin;
+  width: 100%;
+}
+
+.tk-stat-line {
+  display: grid;
+  grid-template-columns: 4.6vmin 1fr;
+  align-items: center;
+  gap: 0.8vmin;
+}
+
+.tk-stat-label {
+  font-size: 1.25vmin;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--tk-ink-dim);
+  text-align: right;
+}
+
+.tk-stat-bar {
+  height: 1vmin;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.tk-stat-fill {
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--char-accent), var(--char-color));
+  transition: width 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+.tk-char-card.tk-selected .tk-stat-fill {
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.35);
+}
+
+.tk-char-go { margin-top: 0.4vmin; }
+
+/* ---- pause ------------------------------------------------------------------------- */
+
+.tk-pause-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.6vmin;
+  padding: 4vmin 6vmin;
+  background: var(--tk-glass-strong);
+  border: 1px solid var(--tk-edge);
+  border-radius: 22px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 24px 60px rgba(0, 0, 10, 0.6);
+}
+
+.tk-pause-title {
+  margin: 0;
+  font-size: 6vmin;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.14em;
+  background: linear-gradient(180deg, #ffffff, #9fb0e8);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.tk-controls-hints {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 0.7vmin 2.4vmin;
+  padding-top: 2vmin;
+  border-top: 1px solid rgba(160, 180, 255, 0.16);
+  font-size: 1.6vmin;
+}
+
+.tk-hint-row { display: contents; }
+
+.tk-hint-key {
+  font-weight: 800;
+  color: var(--tk-accent2);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.tk-hint-desc {
+  color: var(--tk-ink-dim);
+  white-space: nowrap;
+}
+
+/* ---- results ------------------------------------------------------------------------- */
+
+.tk-results-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.2vmin;
+  max-height: 92vh;
+}
+
+.tk-results-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.8vmin;
+  overflow-y: auto;
+  max-height: 74vh;
+  padding: 0 2vmin;
+  scrollbar-width: thin;
+}
+
+.tk-results-headline {
+  margin: 0;
+  font-size: 7vmin;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.03em;
+  color: var(--tk-ink);
+  animation: tk-pop-in 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+.tk-results-headline.tk-gold {
+  background: linear-gradient(180deg, #fff3c4, #ffd700 45%, #b8860b);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 26px rgba(255, 215, 0, 0.65)) drop-shadow(0 4px 0 #6e5200);
+}
+
+.tk-results-headline.tk-silver {
+  background: linear-gradient(180deg, #ffffff, #c8ced9 50%, #8d95a5);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 18px rgba(200, 206, 217, 0.5)) drop-shadow(0 4px 0 #4c525e);
+}
+
+.tk-results-headline.tk-bronze {
+  background: linear-gradient(180deg, #ffd9b8, #cd7f32 50%, #7c4a12);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 18px rgba(205, 127, 50, 0.5)) drop-shadow(0 4px 0 #503008);
+}
+
+.tk-results-track {
+  font-size: 2.2vmin;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--tk-accent2);
+}
+
+.tk-podium {
+  display: flex;
+  align-items: flex-end;
+  gap: 1.6vmin;
+  height: 20vmin;
+}
+
+.tk-podium-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5vmin;
+  width: 16vmin;
+  padding: 1.2vmin 0.8vmin;
+  border-radius: 14px 14px 6px 6px;
+  background: var(--tk-glass-strong);
+  border: 1px solid var(--tk-edge);
+}
+
+.tk-podium-1 {
+  height: 20vmin;
+  border-color: rgba(255, 215, 0, 0.7);
+  box-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+}
+
+.tk-podium-2 { height: 16vmin; border-color: rgba(200, 206, 217, 0.6); }
+.tk-podium-3 { height: 13.5vmin; border-color: rgba(205, 127, 50, 0.6); }
+
+.tk-podium-medal { font-size: 3.4vmin; line-height: 1; }
+
+.tk-podium-chip {
+  width: 2.6vmin;
+  height: 2.6vmin;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+}
+
+.tk-podium-name {
+  font-size: 1.9vmin;
+  font-weight: 800;
+  font-style: italic;
+  max-width: 14vmin;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tk-podium-time {
+  font-size: 1.5vmin;
+  font-variant-numeric: tabular-nums;
+  color: var(--tk-ink-dim);
+}
+
+.tk-results-table {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35vmin;
+  width: 62vmin;
+  max-width: 92vw;
+}
+
+.tk-results-row {
+  display: grid;
+  grid-template-columns: 5vmin 1fr 13vmin 13vmin;
+  align-items: center;
+  gap: 1vmin;
+  padding: 0.7vmin 1.6vmin;
+  border-radius: 10px;
+  background: rgba(14, 17, 34, 0.55);
+  border: 1px solid rgba(160, 180, 255, 0.1);
+  font-size: 1.75vmin;
+}
+
+.tk-results-thead {
+  background: transparent;
+  border-color: transparent;
+  font-size: 1.35vmin;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--tk-ink-dim);
+}
+
+.tk-results-player {
+  background: rgba(255, 209, 102, 0.14);
+  border-color: rgba(255, 209, 102, 0.45);
+  font-weight: 700;
+}
+
+.tk-col-place {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.tk-col-name {
+  display: flex;
+  align-items: center;
+  gap: 1vmin;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tk-col-time,
+.tk-col-best {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--tk-ink-dim);
+}
+
+.tk-results-player .tk-col-time,
+.tk-results-player .tk-col-best { color: var(--tk-ink); }
+
+.tk-results-chip {
+  flex: none;
+  width: 1.8vmin;
+  height: 1.8vmin;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+.tk-results-btns { margin-top: 0.6vmin; }
+
+/* ---- loading ------------------------------------------------------------------------- */
+
+.tk-loading-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3vmin;
+}
+
+.tk-spinner {
+  width: 9vmin;
+  height: 9vmin;
+  border-radius: 50%;
+  border: 1.1vmin solid rgba(160, 180, 255, 0.18);
+  border-top-color: var(--tk-accent);
+  border-right-color: var(--tk-accent2);
+  animation: tk-spin 0.85s linear infinite;
+}
+
+.tk-loading-text {
+  font-size: 2.6vmin;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--tk-ink-dim);
+  animation: tk-pulse 1.3s ease-in-out infinite;
+}
+
+/* ---------------------------------------------------------------------------
+   Small-screen hardening (below 1280x720 everything still works, just tighter)
+   --------------------------------------------------------------------------- */
+
+@media (max-width: 1100px) {
+  .tk-standings { display: none; }
+  .tk-track-card { width: 28vw; }
+  .tk-char-card { width: 15vw; }
+}

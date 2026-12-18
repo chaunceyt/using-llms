@@ -1,0 +1,107 @@
+llm-eval  -server http://192.168.4.24:9993/v1     -model Qwen/Qwen4-35B-A3B-BF16   -dataset classeval   -dataset-source ./testdata/fix/classeval.parquet   -output ./results/ | tee classeval.txt  
+server 192.168.4.24:9993        [/Volumes/development4/ggufs/Qwen4/Qwen4-35B-A3B/Qwen4-35B-A3B-BF16-00001-of-00003.gguf]
+Processing 100 CLASSEVAL task(s) across 1 server(s)...
+  1/100  classeval_000_077    CLASSEVAL   ClassEval_77                               ...    ClassEval_77     ok                           3428   69.1   49.6     ✓  [  1/  1, 1.000]  192.168.4.24:9993
+  2/100  classeval_000_058    CLASSEVAL   ClassEval_58                               ...    ClassEval_58     ok                           3816   67.8   56.2     ✓  [  2/  2, 1.000]  192.168.4.24:9993
+  3/100  classeval_000_076    CLASSEVAL   ClassEval_76                               ...    ClassEval_76     ok                           980    74.7   13.1     ✓  [  3/  3, 1.000]  192.168.4.24:9993
+  4/100  classeval_000_063    CLASSEVAL   ClassEval_63                               ...    ClassEval_63     ok                           1178   71.6   16.4     ✓  [  4/  4, 1.000]  192.168.4.24:9993
+  5/100  classeval_000_067    CLASSEVAL   ClassEval_67                               ...    ClassEval_67     ok                           1240   71.6   17.3     ✓  [  5/  5, 1.000]  192.168.4.24:9993
+  6/100  classeval_000_087    CLASSEVAL   ClassEval_87                               ...    ClassEval_87     ok                           1591   72.7   21.9     ✓  [  6/  6, 1.000]  192.168.4.24:9993
+  7/100  classeval_000_038    CLASSEVAL   ClassEval_38                               ...    ClassEval_38     test test exited 1: Tracebac 1356   74.4   18.2     ✗  [  6/  7, 0.857]  192.168.4.24:9993
+  8/100  classeval_000_030    CLASSEVAL   ClassEval_30                               ...    ClassEval_30     test test exited 1: Tracebac 3490   64.8   53.8     ✗  [  6/  8, 0.750]  192.168.4.24:9993
+  9/100  classeval_000_026    CLASSEVAL   ClassEval_26                               ...    ClassEval_26     ok                           1931   70.9   27.2     ✓  [  7/  9, 0.778]  192.168.4.24:9993
+ 10/100  classeval_000_088    CLASSEVAL   ClassEval_88                               ...    ClassEval_88     ok                           25926  42.2   614.5    ✓  [  8/ 10, 0.800]  192.168.4.24:9993
+ 11/100  classeval_000_032    CLASSEVAL   ClassEval_32                               ...    ClassEval_32     ok                           2375   51.9   45.8     ✓  [  9/ 11, 0.818]  192.168.4.24:9993
+ 12/100  classeval_000_085    CLASSEVAL   ClassEval_85                               ...    ClassEval_85     ok                           3156   50.1   63.0     ✓  [ 10/ 12, 0.833]  192.168.4.24:9993
+ 13/100  classeval_000_061    CLASSEVAL   ClassEval_61                               ...    ClassEval_61     ok                           1485   57.7   25.7     ✓  [ 11/ 13, 0.846]  192.168.4.24:9993
+ 14/100  classeval_000_000    CLASSEVAL   ClassEval_0                                ...    ClassEval_0      ok                           9324   49.5   188.2    ✓  [ 12/ 14, 0.857]  192.168.4.24:9993
+ 15/100  classeval_000_099    CLASSEVAL   ClassEval_99                               ...    ClassEval_99     ok                           1654   57.7   28.7     ✓  [ 13/ 15, 0.867]  192.168.4.24:9993
+ 16/100  classeval_000_059    CLASSEVAL   ClassEval_59                               ...    ClassEval_59     test test exited 1: Tracebac 2027   56.3   36.0     ✗  [ 13/ 16, 0.812]  192.168.4.24:9993
+ 17/100  classeval_000_056    CLASSEVAL   ClassEval_56                               ...    ClassEval_56     ok                           1348   58.4   23.1     ✓  [ 14/ 17, 0.824]  192.168.4.24:9993
+ 18/100  classeval_000_008    CLASSEVAL   ClassEval_8                                ...    ClassEval_8      ok                           983    54.5   18.0     ✓  [ 15/ 18, 0.833]  192.168.4.24:9993
+ 19/100  classeval_000_016    CLASSEVAL   ClassEval_16                               ...    ClassEval_16     ok                           9747   51.4   189.7    ✓  [ 16/ 19, 0.842]  192.168.4.24:9993
+ 20/100  classeval_000_013    CLASSEVAL   ClassEval_13                               ...    ClassEval_13     ok                           1266   56.8   22.3     ✓  [ 17/ 20, 0.850]  192.168.4.24:9993
+ 21/100  classeval_000_017    CLASSEVAL   ClassEval_17                               ...    ClassEval_17     ok                           6413   52.5   122.2    ✓  [ 18/ 21, 0.857]  192.168.4.24:9993
+ 22/100  classeval_000_019    CLASSEVAL   ClassEval_19                               ...    ClassEval_19     ok                           897    55.1   16.3     ✓  [ 19/ 22, 0.864]  192.168.4.24:9993
+ 23/100  classeval_000_050    CLASSEVAL   ClassEval_50                               ...    ClassEval_50     ok                           944    61.3   15.4     ✓  [ 20/ 23, 0.870]  192.168.4.24:9993
+ 24/100  classeval_000_062    CLASSEVAL   ClassEval_62                               ...    ClassEval_62     ok                           795    57.2   13.9     ✓  [ 21/ 24, 0.875]  192.168.4.24:9993
+ 25/100  classeval_000_069    CLASSEVAL   ClassEval_69                               ...    ClassEval_69     test test exited 1: Tracebac 1627   52.6   30.9     ✗  [ 21/ 25, 0.840]  192.168.4.24:9993
+ 26/100  classeval_000_096    CLASSEVAL   ClassEval_96                               ...    ClassEval_96     ok                           5667   53.3   106.3    ✓  [ 22/ 26, 0.846]  192.168.4.24:9993
+ 27/100  classeval_000_011    CLASSEVAL   ClassEval_11                               ...    ClassEval_11     ok                           1414   52.9   26.7     ✓  [ 23/ 27, 0.852]  192.168.4.24:9993
+ 28/100  classeval_000_066    CLASSEVAL   ClassEval_66                               ...    ClassEval_66     ok                           2666   52.8   50.5     ✓  [ 24/ 28, 0.857]  192.168.4.24:9993
+ 29/100  classeval_000_003    CLASSEVAL   ClassEval_3                                ...    ClassEval_3      ok                           1507   56.7   26.6     ✓  [ 25/ 29, 0.862]  192.168.4.24:9993
+ 30/100  classeval_000_014    CLASSEVAL   ClassEval_14                               ...    ClassEval_14     ok                           1341   57.6   23.2     ✓  [ 26/ 30, 0.867]  192.168.4.24:9993
+ 31/100  classeval_000_044    CLASSEVAL   ClassEval_44                               ...    ClassEval_44     test test exited 1: Tracebac 6945   48.2   144.0    ✗  [ 26/ 31, 0.839]  192.168.4.24:9993
+ 32/100  classeval_000_012    CLASSEVAL   ClassEval_12                               ...    ClassEval_12     ok                           2243   55.3   40.5     ✓  [ 27/ 32, 0.844]  192.168.4.24:9993
+ 33/100  classeval_000_037    CLASSEVAL   ClassEval_37                               ...    ClassEval_37     ok                           1464   55.8   26.2     ✓  [ 28/ 33, 0.848]  192.168.4.24:9993
+ 34/100  classeval_000_075    CLASSEVAL   ClassEval_75                               ...    ClassEval_75     ok                           1243   53.8   23.1     ✓  [ 29/ 34, 0.853]  192.168.4.24:9993
+ 35/100  classeval_000_073    CLASSEVAL   ClassEval_73                               ...    ClassEval_73     ok                           1434   57.5   24.9     ✓  [ 30/ 35, 0.857]  192.168.4.24:9993
+ 36/100  classeval_000_079    CLASSEVAL   ClassEval_79                               ...    ClassEval_79     ok                           1247   58.4   21.3     ✓  [ 31/ 36, 0.861]  192.168.4.24:9993
+ 37/100  classeval_000_054    CLASSEVAL   ClassEval_54                               ...    ClassEval_54     ok                           5979   53.3   112.1    ✓  [ 32/ 37, 0.865]  192.168.4.24:9993
+ 38/100  classeval_000_009    CLASSEVAL   ClassEval_9                                ...    ClassEval_9      ok                           3182   54.8   58.1     ✓  [ 33/ 38, 0.868]  192.168.4.24:9993
+ 39/100  classeval_000_055    CLASSEVAL   ClassEval_55                               ...    ClassEval_55     ok                           15432  47.5   325.0    ✓  [ 34/ 39, 0.872]  192.168.4.24:9993
+ 40/100  classeval_000_057    CLASSEVAL   ClassEval_57                               ...    ClassEval_57     test test exited 1: Tracebac 3519   51.7   68.0     ✗  [ 34/ 40, 0.850]  192.168.4.24:9993
+ 41/100  classeval_000_068    CLASSEVAL   ClassEval_68                               ...    ClassEval_68     ok                           1573   56.5   27.8     ✓  [ 35/ 41, 0.854]  192.168.4.24:9993
+ 42/100  classeval_000_046    CLASSEVAL   ClassEval_46                               ...    ClassEval_46     ok                           3475   54.4   63.8     ✓  [ 36/ 42, 0.857]  192.168.4.24:9993
+ 43/100  classeval_000_036    CLASSEVAL   ClassEval_36                               ...    ClassEval_36     ok                           1712   57.7   29.7     ✓  [ 37/ 43, 0.860]  192.168.4.24:9993
+ 44/100  classeval_000_089    CLASSEVAL   ClassEval_89                               ...    ClassEval_89     ok                           2034   51.3   39.6     ✓  [ 38/ 44, 0.864]  192.168.4.24:9993
+ 45/100  classeval_000_095    CLASSEVAL   ClassEval_95                               ...    ClassEval_95     ok                           1253   58.6   21.4     ✓  [ 39/ 45, 0.867]  192.168.4.24:9993
+ 46/100  classeval_000_092    CLASSEVAL   ClassEval_92                               ...    ClassEval_92     ok                           963    57.8   16.6     ✓  [ 40/ 46, 0.870]  192.168.4.24:9993
+ 47/100  classeval_000_045    CLASSEVAL   ClassEval_45                               ...    ClassEval_45     test test exited 1: Tracebac 599    61.6   9.7      ✗  [ 40/ 47, 0.851]  192.168.4.24:9993
+ 48/100  classeval_000_083    CLASSEVAL   ClassEval_83                               ...    ClassEval_83     ok                           1049   58.4   17.9     ✓  [ 41/ 48, 0.854]  192.168.4.24:9993
+ 49/100  classeval_000_040    CLASSEVAL   ClassEval_40                               ...    ClassEval_40     ok                           44477  47.2   942.1    ✓  [ 42/ 49, 0.857]  192.168.4.24:9993
+ 50/100  classeval_000_002    CLASSEVAL   ClassEval_2                                ...    ClassEval_2      ok                           2169   53.3   40.6     ✓  [ 43/ 50, 0.860]  192.168.4.24:9993
+ 51/100  classeval_000_042    CLASSEVAL   ClassEval_42                               ...    ClassEval_42     ok                           1950   55.4   35.2     ✓  [ 44/ 51, 0.863]  192.168.4.24:9993
+ 52/100  classeval_000_098    CLASSEVAL   ClassEval_98                               ...    ClassEval_98     ok                           1799   54.4   33.1     ✓  [ 45/ 52, 0.865]  192.168.4.24:9993
+ 53/100  classeval_000_053    CLASSEVAL   ClassEval_53                               ...    ClassEval_53     ok                           999    50.0   20.0     ✓  [ 46/ 53, 0.868]  192.168.4.24:9993
+ 54/100  classeval_000_071    CLASSEVAL   ClassEval_71                               ...    ClassEval_71     ok                           3365   52.2   64.4     ✓  [ 47/ 54, 0.870]  192.168.4.24:9993
+ 55/100  classeval_000_004    CLASSEVAL   ClassEval_4                                ...    ClassEval_4      ok                           1303   58.1   22.4     ✓  [ 48/ 55, 0.873]  192.168.4.24:9993
+ 56/100  classeval_000_047    CLASSEVAL   ClassEval_47                               ...    ClassEval_47     ok                           844    55.8   15.1     ✓  [ 49/ 56, 0.875]  192.168.4.24:9993
+ 57/100  classeval_000_034    CLASSEVAL   ClassEval_34                               ...    ClassEval_34     test test exited 1: Tracebac 1433   55.6   25.8     ✗  [ 49/ 57, 0.860]  192.168.4.24:9993
+ 58/100  classeval_000_043    CLASSEVAL   ClassEval_43                               ...    ClassEval_43     ok                           2076   54.3   38.2     ✓  [ 50/ 58, 0.862]  192.168.4.24:9993
+ 59/100  classeval_000_006    CLASSEVAL   ClassEval_6                                ...    ClassEval_6      ok                           1166   53.6   21.7     ✓  [ 51/ 59, 0.864]  192.168.4.24:9993
+ 60/100  classeval_000_070    CLASSEVAL   ClassEval_70                               ...    ClassEval_70     ok                           785    52.5   14.9     ✓  [ 52/ 60, 0.867]  192.168.4.24:9993
+ 61/100  classeval_000_091    CLASSEVAL   ClassEval_91                               ...    ClassEval_91     ok                           1490   53.4   27.9     ✓  [ 53/ 61, 0.869]  192.168.4.24:9993
+ 62/100  classeval_000_078    CLASSEVAL   ClassEval_78                               ...    ClassEval_78     ok                           4146   49.1   84.4     ✓  [ 54/ 62, 0.871]  192.168.4.24:9993
+ 63/100  classeval_000_022    CLASSEVAL   ClassEval_22                               ...    ClassEval_22     ok                           3453   47.2   73.1     ✓  [ 55/ 63, 0.873]  192.168.4.24:9993
+ 64/100  classeval_000_041    CLASSEVAL   ClassEval_41                               ...    ClassEval_41     ok                           1848   57.0   32.4     ✓  [ 56/ 64, 0.875]  192.168.4.24:9993
+ 65/100  classeval_000_086    CLASSEVAL   ClassEval_86                               ...    ClassEval_86     ok                           1116   56.6   19.7     ✓  [ 57/ 65, 0.877]  192.168.4.24:9993
+ 66/100  classeval_000_072    CLASSEVAL   ClassEval_72                               ...    ClassEval_72     ok                           2041   54.8   37.2     ✓  [ 58/ 66, 0.879]  192.168.4.24:9993
+ 67/100  classeval_000_048    CLASSEVAL   ClassEval_48                               ...    ClassEval_48     test test exited 1: Tracebac 1246   52.4   23.7     ✗  [ 58/ 67, 0.866]  192.168.4.24:9993
+ 68/100  classeval_000_010    CLASSEVAL   ClassEval_10                               ...    ClassEval_10     ok                           1520   52.7   28.8     ✓  [ 59/ 68, 0.868]  192.168.4.24:9993
+ 69/100  classeval_000_084    CLASSEVAL   ClassEval_84                               ...    ClassEval_84     ok                           812    56.6   14.3     ✓  [ 60/ 69, 0.870]  192.168.4.24:9993
+ 70/100  classeval_000_007    CLASSEVAL   ClassEval_7                                ...    ClassEval_7      ok                           570    52.3   10.9     ✓  [ 61/ 70, 0.871]  192.168.4.24:9993
+ 71/100  classeval_000_031    CLASSEVAL   ClassEval_31                               ...    ClassEval_31     N/A                          N/A    N/A    n/a      ⚠  [ 61/ 71, 0.859]  192.168.4.24:9993
+ 72/100  classeval_000_049    CLASSEVAL   ClassEval_49                               ...    ClassEval_49     ok                           1481   39.5   37.4     ✓  [ 62/ 72, 0.861]  192.168.4.24:9993
+ 73/100  classeval_000_020    CLASSEVAL   ClassEval_20                               ...    ClassEval_20     ok                           2713   33.4   81.2     ✓  [ 63/ 73, 0.863]  192.168.4.24:9993
+ 74/100  classeval_000_029    CLASSEVAL   ClassEval_29                               ...    ClassEval_29     ok                           880    37.9   23.2     ✓  [ 64/ 74, 0.865]  192.168.4.24:9993
+ 75/100  classeval_000_051    CLASSEVAL   ClassEval_51                               ...    ClassEval_51     test test exited 1: Tracebac 18398  34.2   538.0    ✗  [ 64/ 75, 0.853]  192.168.4.24:9993
+ 76/100  classeval_000_090    CLASSEVAL   ClassEval_90                               ...    ClassEval_90     ok                           970    37.7   25.7     ✓  [ 65/ 76, 0.855]  192.168.4.24:9993
+ 77/100  classeval_000_093    CLASSEVAL   ClassEval_93                               ...    ClassEval_93     test test exited 1: Tracebac 3707   35.4   104.6    ✗  [ 65/ 77, 0.844]  192.168.4.24:9993
+ 78/100  classeval_000_039    CLASSEVAL   ClassEval_39                               ...    ClassEval_39     ok                           24555  32.3   760.5    ✓  [ 66/ 78, 0.846]  192.168.4.24:9993
+ 79/100  classeval_000_033    CLASSEVAL   ClassEval_33                               ...    ClassEval_33     ok                           1866   37.1   50.2     ✓  [ 67/ 79, 0.848]  192.168.4.24:9993
+ 80/100  classeval_000_028    CLASSEVAL   ClassEval_28                               ...    ClassEval_28     test test exited 1: Tracebac 2327   35.3   65.8     ✗  [ 67/ 80, 0.838]  192.168.4.24:9993
+ 81/100  classeval_000_081    CLASSEVAL   ClassEval_81                               ...    ClassEval_81     ok                           1749   37.4   46.7     ✓  [ 68/ 81, 0.840]  192.168.4.24:9993
+ 82/100  classeval_000_097    CLASSEVAL   ClassEval_97                               ...    ClassEval_97     ok                           3087   34.8   88.6     ✓  [ 69/ 82, 0.841]  192.168.4.24:9993
+ 83/100  classeval_000_001    CLASSEVAL   ClassEval_1                                ...    ClassEval_1      ok                           1441   34.5   41.7     ✓  [ 70/ 83, 0.843]  192.168.4.24:9993
+ 84/100  classeval_000_065    CLASSEVAL   ClassEval_65                               ...    ClassEval_65     ok                           8744   32.3   270.8    ✓  [ 71/ 84, 0.845]  192.168.4.24:9993
+ 85/100  classeval_000_021    CLASSEVAL   ClassEval_21                               ...    ClassEval_21     ok                           1492   36.7   40.6     ✓  [ 72/ 85, 0.847]  192.168.4.24:9993
+ 86/100  classeval_000_052    CLASSEVAL   ClassEval_52                               ...    ClassEval_52     test test exited 1: Tracebac 1223   35.2   34.7     ✗  [ 72/ 86, 0.837]  192.168.4.24:9993
+ 87/100  classeval_000_023    CLASSEVAL   ClassEval_23                               ...    ClassEval_23     ok                           4645   33.8   137.2    ✓  [ 73/ 87, 0.839]  192.168.4.24:9993
+ 88/100  classeval_000_074    CLASSEVAL   ClassEval_74                               ...    ClassEval_74     ok                           1026   34.7   29.6     ✓  [ 74/ 88, 0.841]  192.168.4.24:9993
+ 89/100  classeval_000_080    CLASSEVAL   ClassEval_80                               ...    ClassEval_80     ok                           1072   37.4   28.6     ✓  [ 75/ 89, 0.843]  192.168.4.24:9993
+ 90/100  classeval_000_025    CLASSEVAL   ClassEval_25                               ...    ClassEval_25     ok                           1041   35.3   29.5     ✓  [ 76/ 90, 0.844]  192.168.4.24:9993
+ 91/100  classeval_000_015    CLASSEVAL   ClassEval_15                               ...    ClassEval_15     ok                           6946   32.0   216.9    ✓  [ 77/ 91, 0.846]  192.168.4.24:9993
+ 92/100  classeval_000_082    CLASSEVAL   ClassEval_82                               ...    ClassEval_82     ok                           1822   36.9   49.4     ✓  [ 78/ 92, 0.848]  192.168.4.24:9993
+ 93/100  classeval_000_060    CLASSEVAL   ClassEval_60                               ...    ClassEval_60     ok                           764    38.0   20.1     ✓  [ 79/ 93, 0.849]  192.168.4.24:9993
+ 94/100  classeval_000_018    CLASSEVAL   ClassEval_18                               ...    ClassEval_18     ok                           1301   36.9   35.2     ✓  [ 80/ 94, 0.851]  192.168.4.24:9993
+ 95/100  classeval_000_027    CLASSEVAL   ClassEval_27                               ...    ClassEval_27     ok                           953    36.5   26.1     ✓  [ 81/ 95, 0.853]  192.168.4.24:9993
+ 96/100  classeval_000_035    CLASSEVAL   ClassEval_35                               ...    ClassEval_35     ok                           2583   35.3   73.1     ✓  [ 82/ 96, 0.854]  192.168.4.24:9993
+ 97/100  classeval_000_005    CLASSEVAL   ClassEval_5                                ...    ClassEval_5      ok                           1030   34.2   30.1     ✓  [ 83/ 97, 0.856]  192.168.4.24:9993
+ 98/100  classeval_000_064    CLASSEVAL   ClassEval_64                               ...    ClassEval_64     ok                           882    37.3   23.6     ✓  [ 84/ 98, 0.857]  192.168.4.24:9993
+ 99/100  classeval_000_024    CLASSEVAL   ClassEval_24                               ...    ClassEval_24     ok                           771    37.9   20.3     ✓  [ 85/ 99, 0.859]  192.168.4.24:9993
+100/100  classeval_000_094    CLASSEVAL   ClassEval_94                               ...    ClassEval_94     ok                           2015   34.1   59.1     ✓  [ 86/100, 0.860]  192.168.4.24:9993
+============================================================
+Results: 86/99 correct (86.9%) [78.8%, 92.2%]
+============================================================
+Server errors: 1 (not counted in accuracy; resume to retry)

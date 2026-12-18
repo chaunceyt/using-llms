@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sakura Pagoda — Voxel Garden</title>
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #0b1622; }
+  canvas { display: block; }
+  #ui {
+    position: absolute; top: 18px; left: 22px; color: #fff;
+    font-family: Georgia, 'Times New Roman', serif;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.45);
+    pointer-events: none; user-select: none;
+  }
+  #ui h1 { margin: 0; font-size: 26px; letter-spacing: 1px; font-weight: normal; }
+  #ui p  { margin: 6px 0 0; font-size: 13px; opacity: 0.85; font-family: Verdana, sans-serif; }
+</style>
+</head>
+<body>
+<div id="ui">
+  <h1>Sakura Pagoda</h1>
+  <p>drag to orbit &nbsp;&bull;&nbsp; scroll to zoom</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+if (!window.THREE) {
+  document.getElementById('ui').innerHTML =
+    '<h1>Could not load Three.js</h1><p>This file loads Three.js from a CDN — please check your internet connection.</p>';
+} else {
+(function () {
+
+// ---------------------------------------------------------------- setup
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0xc4e2f5, 90, 240);
+
+(function sky() {
+  const c = document.createElement('canvas');
+  c.width = 2; c.height = 512;
+  const ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 0, 512);
+  g.addColorStop(0.00, '#4fa8e8');
+  g.addColorStop(0.45, '#9fd7f5');
+  g.addColorStop(0.72, '#eaf7ff');
+  g.addColorStop(1.00, '#ffeef3');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 2, 512);
+  scene.background = new THREE.CanvasTexture(c);
+})();
+
+const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 600);
+camera.position.set(46, 32, 54);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 9, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.maxPolarAngle = 1.52;
+controls.minDistance = 14;
+controls.maxDistance = 150;
+controls.autoRotate = true;
+controls.autoRotateSpeed = 0.5;
+
+// lights
+const hemi = new THREE.HemisphereLight(0xbfe8ff, 0x86a05a, 0.75);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff1d6, 0.95);
+sun.position.set(70, 95, 40);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -70; sun.shadow.camera.right = 70;
+sun.shadow.camera.top = 70;   sun.shadow.camera.bottom = -70;
+sun.shadow.camera.near = 10;  sun.shadow.camera.far = 260;
+sun.shadow.bias = -0.0008;
+scene.add(sun);
+const doorGlow = new THREE.PointLight(0xffb060, 0.55, 22);
+doorGlow.position.set(0, 4, 8);
+scene.add(doorGlow);
+
+// ---------------------------------------------------------------- voxel baking
+const geo = new THREE.BoxGeometry(1, 1, 1);
+const buckets = new Map();      // color -> [x,y,z, ...]
+const glowBuckets = new Map();  // emissive color -> [x,y,z, ...]
+const waterCells = [];
+const matCache = new Map();
+
+function mat(color) {
+  if (!matCache.has(color)) matCache.set(color, new THREE.MeshLambertMaterial({ color }));
+  return matCache.get(color);
+}
+function glowMat(color) {
+  const key = 'g' + color;
+  if (!matCache.has(key)) matCache.set(key, new THREE.MeshLambertMaterial({
+    color, emissive: color, emissiveIntensity: 0.85
+  }));
+  return matCache.get(key);
+}
+function V(x, y, z, c) {
+  if (!buckets.has(c)) buckets.set(c, []);
+  buckets.get(c).push(x, y, z);
+}
+function VG(x, y, z, c) {
+  if (!glowBuckets.has(c)) glowBuckets.set(c, []);
+  glowBuckets.get(c).push(x, y, z);
+}
+function bakeBuckets(map, material) {
+  const m = new THREE.Matrix4();
+  for (const [c, arr] of map) {
+    const n = arr.length / 3;
+    const im = new THREE.InstancedMesh(geo, material(c), n);
+    for (let i = 0; i < n; i++) {
+      m.setPosition(arr[i * 3], arr[i * 3 + 1], arr[i * 3 + 2]);
+      im.setMatrixAt(i, m);
+    }
+    im.castShadow = true;
+    im.receiveShadow = true;
+    scene.add(im);
+  }
+}
+
+// ---------------------------------------------------------------- palette
+const GRASS   = ['#6cbf4e', '#5eb043', '#79c957'];
+const DIRT    = '#8a5a33';
+const PATH    = '#c9b483';
+const STONE_A = '#a5a099';
+const STONE_B = '#8f8a82';
+const SLATE   = '#3d4a5c';
+const GOLD    = '#e8b83c';
+const CREAM   = '#f6ecd4';
+const RED     = '#c8392b';
+const WINDOW  = '#2a2f3a';
+const DOOR    = '#8a1f1f';
+const WOOD    = '#b03a2e';
+const TRUNK   = '#7a4a2b';
+const PINE    = ['#2e6b3e', '#377a46'];
+const BAMBOO  = ['#7fae3f', '#93c24d'];
+const ROCK    = '#8d8d8d';
+const WHITE   = '#f5f5f5';
+const TORII_T = '#33333d';
+const PINKS   = ['#ffb7c9', '#ff9fb8', '#ffc9d8', '#ff8fab', '#f7b6c2'];
+const pick = a => a[(Math.random() * a.length) | 0];
+
+// ---------------------------------------------------------------- terrain
+const POND = { x: 23, z: 17, r: 6 };
+function isWater(x, z) {
+  const dx = x - POND.x, dz = z - POND.z;
+  if (dx * dx + dz * dz <= POND.r * POND.r) return true;
+  if (x >= 12 && x <= 16 && z >= 9 && z <= 17) return true; // stream
+  return false;
+}
+function onPath(x, z) {
+  return (Math.abs(x) <= 1 && z >= 9 && z <= 42) ||
+         (x >= 2 && x <= 9 && z >= 13 && z <= 15);
+}
+
+for (let x = -50; x <= 50; x++) {
+  for (let z = -50; z <= 50; z++) {
+    const r = Math.hypot(x, z);
+    let t = r <= 34 ? 0 : Math.min(3, Math.floor((r - 34) / 6));
+    if (t > 0 && Math.sin(x * 0.33) * Math.sin(z * 0.29) > 0.6) t = Math.min(3, t + 1);
+    if (onPath(x, z)) t = 0;
+
+    if (isWater(x, z)) {
+      V(x, -3, z, DIRT);          // pond bed
+      waterCells.push([x, -2, z]);
+      continue;
+    }
+    V(x, t - 1, z, onPath(x, z) ? PATH : pick(GRASS));
+    for (let y = -1; y <= t - 2; y++) V(x, y, z, DIRT);
+  }
+}
+
+// ---------------------------------------------------------------- pagoda
+function walls(w, y0, hgt, door) {
+  for (let y = y0; y < y0 + hgt; y++) {
+    for (let x = -w; x <= w; x++) {
+      for (let z = -w; z <= w; z++) {
+        const edge = Math.abs(x) === w || Math.abs(z) === w;
+        if (!edge) continue;
+        let c = CREAM;
+        if (Math.abs(x) === w && Math.abs(z) === w) c = RED;
+        else if (y === y0 || y === y0 + hgt - 1) c = RED;
+        else if (((x + z) % 3 + 3) % 3 === 0) c = WINDOW;
+        if (door && z === w && Math.abs(x) <= 1 && y <= y0 + 1) c = DOOR;
+        V(x, y, z, c);
+      }
+    }
+  }
+}
+
+function roof(y, he, hu) {
+  for (let x = -he; x <= he; x++) {
+    for (let z = -he; z <= he; z++) {
+      const per = Math.abs(x) === he || Math.abs(z) === he;
+      V(x, y, z, per ? GOLD : SLATE);
+    }
+  }
+  // upturned golden corners
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) V(sx * he, y + 1, sz * he, GOLD);
+  for (let x = -hu; x <= hu; x++)
+    for (let z = -hu; z <= hu; z++) V(x, y + 1, z, SLATE);
+}
+
+function balcony(y, ring) {
+  for (let i = -ring; i <= ring; i++) {
+    for (const [x, z] of [[i, -ring], [i, ring], [-ring, i], [ring, i]]) {
+      if (Math.abs(x) === ring && Math.abs(z) === ring) continue; // corners have upturns
+      V(x, y, z, ((i % 2) + 2) % 2 === 0 ? RED : WHITE);
+    }
+  }
+}
+
+(function buildPagoda() {
+  // stone base + step
+  for (let x = -8; x <= 8; x++)
+    for (let z = -8; z <= 8; z++) {
+      const c = ((x + z) & 1) === 0 ? STONE_A : STONE_B;
+      V(x, 0, z, c); V(x, 1, z, c);
+    }
+  for (let x = -1; x <= 1; x++) V(x, 0, 9, STONE_A);
+
+  walls(5, 2, 3, true);    // tier 1
+  roof(5, 7, 5);  balcony(6, 7);
+  walls(3, 7, 3, false);   // tier 2
+  roof(10, 6, 4); balcony(11, 6);
+  walls(2, 12, 3, false);  // tier 3
+  roof(15, 5, 3);
+
+  // finial (sorin)
+  for (let y = 17; y <= 21; y++) V(0, y, 0, GOLD);
+  for (const y of [18, 20]) {
+    V(1, y, 0, GOLD); V(-1, y, 0, GOLD); V(0, y, 1, GOLD); V(0, y, -1, GOLD);
+  }
+  VG(0, 22, 0, '#ffd75e');
+})();
+
+// ---------------------------------------------------------------- torii gate
+(function buildTorii() {
+  const z0 = 28;
+  for (const px of [-3, 3]) for (let y = 0; y <= 4; y++) V(px, y, z0, RED);
+  for (let x = -4; x <= 4; x++) V(x, 3, z0, RED);          // nuki
+  for (let x = -5; x <= 5; x++) V(x, 5, z0, TORII_T);      // kasagi
+  V(-5, 6, z0, TORII_T); V(5, 6, z0, TORII_T);             // upturned ends
+})();
+
+// ---------------------------------------------------------------- bridge
+(function buildBridge() {
+  const hs = [0, 1, 1, 2, 1, 1, 0];
+  for (let i = 0; i < 7; i++) {
+    const x = 10 + i, h = hs[i];
+    for (let z = 12; z <= 16; z++) V(x, h - 1, z, WOOD);   // deck
+    V(x, h, 12, WOOD); V(x, h, 16, WOOD);                  // parapets
+  }
+})();
+
+// ---------------------------------------------------------------- lanterns
+function lantern(x, z) {
+  V(x, 0, z, STONE_B);
+  V(x, 1, z, STONE_A);
+  VG(x, 2, z, '#ffd9a0');
+  V(x, 3, z, STONE_B);
+}
+[[-3, 20], [3, 20], [-3, 32], [3, 32], [7, 11], [19, 24]].forEach(p => lantern(p[0], p[1]));
+
+// ---------------------------------------------------------------- trees
+function cherryTree(x, z) {
+  const h = 4 + ((Math.random() * 3) | 0);
+  for (let y = 0; y < h; y++) V(x + (y > h - 3 && Math.random() < 0.4 ? 1 : 0), y, z, TRUNK);
+  const r = 3 + ((Math.random() * 2) | 0);
+  const cy = h + 1;
+  for (let dx = -r; dx <= r; dx++)
+    for (let dy = -2; dy <= 2; dy++)
+      for (let dz = -r; dz <= r; dz++) {
+        const d = Math.sqrt(dx * dx + dy * dy * 2.2 + dz * dz);
+        if (d <= r + Math.random() * 0.9 - 0.4) V(x + dx, cy + dy, z + dz, pick(PINKS));
+      }
+}
+[[-12, 8], [-16, -6], [10, -12], [-8, 20], [15, 27], [27, 6], [-20, 17], [6, 33], [18, -16]]
+  .forEach(p => cherryTree(p[0], p[1]));
+
+function pine(x, z) {
+  for (let y = 0; y <= 2; y++) V(x, y, z, TRUNK);
+  const layers = [[3, 5], [4, 3], [5, 3], [6, 1]];
+  for (const [y, s] of layers) {
+    const h = (s - 1) >> 1;
+    for (let dx = -h; dx <= h; dx++)
+      for (let dz = -h; dz <= h; dz++) V(x + dx, y, z + dz, pick(PINE));
+  }
+}
+[[-26, -12], [24, -12], [-10, -22], [28, 24], [-28, 26]].forEach(p => pine(p[0], p[1]));
+
+(function bambooGroove() {
+  const cx = -22, cz = 6;
+  for (let i = 0; i < 8; i++) {
+    const x = cx + ((Math.random() * 5) | 0) - 2;
+    const z = cz + ((Math.random() * 5) | 0) - 2;
+    const h = 5 + ((Math.random() * 4) | 0);
+    for (let y = 0; y < h; y++) V(x, y, z, y % 3 === 2 ? BAMBOO[1] : BAMBOO[0]);
+    V(x + 1, h - 1, z, BAMBOO[1]);
+    V(x - 1, h, z, BAMBOO[1]);
+  }
+})();
+
+// ---------------------------------------------------------------- rocks
+function rocks(x, z) {
+  const n = 2 + ((Math.random() * 3) | 0);
+  for (let i = 0; i < n; i++) {
+    const rx = x + ((Math.random() * 3) | 0) - 1;
+    const rz = z + ((Math.random() * 3) | 0) - 1;
+    if (isWater(rx, rz)) continue;
+    V(rx, 0, rz, ROCK);
+    if (Math.random() < 0.5) V(rx, 1, rz, ROCK);
+  }
+}
+[[-14, 14], [12, -8], [-6, -14], [24, 4], [-24, -2], [8, 24], [-18, -16], [26, -4]]
+  .forEach(p => rocks(p[0], p[1]));
+
+// ---------------------------------------------------------------- bake statics
+bakeBuckets(buckets, mat);
+bakeBuckets(glowBuckets, glowMat);
+
+// water (animated opacity, own material)
+const waterMat = new THREE.MeshLambertMaterial({
+  color: 0x46b5d8, transparent: true, opacity: 0.8
+});
+{
+  const m = new THREE.Matrix4();
+  const im = new THREE.InstancedMesh(geo, waterMat, waterCells.length);
+  waterCells.forEach((p, i) => { m.setPosition(p[0], p[1], p[2]); im.setMatrixAt(i, m); });
+  im.receiveShadow = true;
+  scene.add(im);
+}
+
+// ---------------------------------------------------------------- small scaled instances (flowers, lily pads)
+function instances(list) {
+  const by = new Map();
+  for (const it of list) {
+    if (!by.has(it.c)) by.set(it.c, []);
+    by.get(it.c).push(it);
+  }
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(),
+        s = new THREE.Vector3(), p = new THREE.Vector3();
+  for (const [c, arr] of by) {
+    const im = new THREE.InstancedMesh(geo, mat(c), arr.length);
+    arr.forEach((it, i) => {
+      p.set(it.x, it.y, it.z);
+      s.set(it.sx || 1, it.sy || 1, it.sz || 1);
+      q.identity();
+      m.compose(p, q, s);
+      im.setMatrixAt(i, m);
+    });
+    im.castShadow = true;
+    im.receiveShadow = true;
+    scene.add(im);
+  }
+}
+
+const small = [];
+const FLOWERS = ['#e74c3c', '#f1c40f', '#ffffff', '#9b59b6', '#ff7fb1', '#ff8c42'];
+let placed = 0, guard = 0;
+while (placed < 150 && guard++ < 3000) {
+  const x = ((Math.random() * 80) | 0) - 40;
+  const z = ((Math.random() * 80) | 0) - 40;
+  if (Math.hypot(x, z) > 38 || isWater(x, z) || onPath(x, z)) continue;
+  small.push({ x, y: 0.22, z, sx: 0.45, sy: 0.45, sz: 0.45, c: pick(FLOWERS) });
+  placed++;
+}
+// lily pads + blossoms on the pond
+let lilies = 0; guard = 0;
+while (lilies < 9 && guard++ < 500) {
+  const x = POND.x + ((Math.random() * 9) | 0) - 4;
+  const z = POND.z + ((Math.random() * 9) | 0) - 4;
+  const dx = x - POND.x, dz = z - POND.z;
+  if (dx * dx + dz * dz > (POND.r - 1) * (POND.r - 1)) continue;
+  small.push({ x, y: -0.95, z, sx: 1.1, sy: 0.14, sz: 1.1, c: '#3e8e41' });
+  small.push({ x, y: -0.72, z, sx: 0.36, sy: 0.36, sz: 0.36, c: Math.random() < 0.5 ? '#ff9fb8' : '#ffffff' });
+  lilies++;
+}
+instances(small);
+
+// ---------------------------------------------------------------- falling petals
+const PETALS = 320;
+const petalGeo = new THREE.BoxGeometry(0.36, 0.08, 0.36);
+const petalMesh = new THREE.InstancedMesh(petalGeo, mat('#ffc4d4'), PETALS);
+petalMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+scene.add(petalMesh);
+const petals = [];
+for (let i = 0; i < PETALS; i++) {
+  petals.push({
+    x: (Math.random() - 0.5) * 80, y: Math.random() * 22 + 2, z: (Math.random() - 0.5) * 80,
+    v: 0.7 + Math.random() * 0.9, ph: Math.random() * 6.28,
+    rx: Math.random() * 3, ry: Math.random() * 3, s: 0.8 + Math.random() * 0.7
+  });
+}
+
+// ---------------------------------------------------------------- koi
+const koi = [];
+for (let i = 0; i < 6; i++) {
+  const orange = i % 2 === 0;
+  const g = new THREE.Group();
+  const bodyMat = new THREE.MeshLambertMaterial({ color: orange ? 0xff7f2a : 0xffffff });
+  const spotMat = new THREE.MeshLambertMaterial({ color: orange ? 0xffffff : 0xff7f2a });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.4, 0.55), bodyMat);
+  const spot = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.42, 0.57), spotMat);
+  spot.position.x = 0.35;
+  const tail = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.5, 0.12), bodyMat);
+  tail.position.x = -0.9;
+  g.add(body, spot, tail);
+  g.position.y = -1.35;
+  scene.add(g);
+  koi.push({
+    g, a: Math.random() * 6.28, r: 1.5 + Math.random() * 3.5,
+    sp: (0.25 + Math.random() * 0.35) * (Math.random() < 0.5 ? 1 : -1)
+  });
+}
+
+// ---------------------------------------------------------------- clouds
+const clouds = [];
+const cloudMat = new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x445566, emissiveIntensity: 0.25 });
+for (let i = 0; i < 5; i++) {
+  const g = new THREE.Group();
+  const n = 6 + ((Math.random() * 5) | 0);
+  for (let j = 0; j < n; j++) {
+    const b = new THREE.Mesh(geo, cloudMat);
+    b.position.set((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 2, (Math.random() - 0.5) * 5);
+    b.scale.set(3 + Math.random() * 4, 1.4 + Math.random(), 2 + Math.random() * 2.5);
+    g.add(b);
+  }
+  g.position.set((Math.random() - 0.5) * 130, 30 + Math.random() * 9, (Math.random() - 0.5) * 110);
+  scene.add(g);
+  clouds.push({ g, sp: 0.8 + Math.random() * 0.9 });
+}
+
+// ---------------------------------------------------------------- animate
+const clock = new THREE.Clock();
+const pm = new THREE.Matrix4(), pq = new THREE.Quaternion(),
+      pe = new THREE.Euler(), pp = new THREE.Vector3(), ps = new THREE.Vector3();
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const t = clock.elapsedTime;
+
+  // petals
+  for (let i = 0; i < PETALS; i++) {
+    const p = petals[i];
+    p.y -= p.v * dt;
+    p.x += Math.sin(t * 1.2 + p.ph) * dt * 0.9;
+    p.z += Math.cos(t * 0.9 + p.ph) * dt * 0.6;
+    p.rx += dt * 1.4; p.ry += dt * 1.0;
+    if (p.y < -0.4) {
+      p.y = 16 + Math.random() * 10;
+      p.x = (Math.random() - 0.5) * 80;
+      p.z = (Math.random() - 0.5) * 80;
+    }
+    pp.set(p.x, p.y, p.z);
+    pe.set(p.rx, p.ry, 0);
+    pq.setFromEuler(pe);
+    ps.setScalar(p.s);
+    pm.compose(pp, pq, ps);
+    petalMesh.setMatrixAt(i, pm);
+  }
+  petalMesh.instanceMatrix.needsUpdate = true;
+
+  // koi
+  for (const k of koi) {
+    k.a += k.sp * dt;
+    const x = POND.x + Math.cos(k.a) * k.r;
+    const z = POND.z + Math.sin(k.a) * k.r;
+    k.g.position.set(x, -1.35, z);
+    k.g.rotation.y = -k.a - Math.PI / 2 + (k.sp < 0 ? Math.PI : 0);
+  }
+
+  // water shimmer
+  waterMat.opacity = 0.78 + 0.06 * Math.sin(t * 1.5);
+
+  // clouds
+  for (const c of clouds) {
+    c.g.position.x += c.sp * dt;
+    if (c.g.position.x > 75) c.g.position.x = -75;
+  }
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+})();
+}
+</script>
+</body>
+</html>

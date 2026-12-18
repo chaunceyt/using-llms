@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: namespace-watcher
+  namespace: namespace-watcher
+  labels:
+    app: namespace-watcher
+spec:
+  # Run a single replica: provisioning is idempotent, but concurrent
+  # reconcilers would issue redundant writes.
+  replicas: 1
+  selector:
+    matchLabels:
+      app: namespace-watcher
+  template:
+    metadata:
+      labels:
+        app: namespace-watcher
+    spec:
+      serviceAccountName: namespace-watcher
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+      containers:
+        - name: namespace-watcher
+          # Replace with your registry once the image is published.
+          image: namespace-watcher:latest
+          imagePullPolicy: IfNotPresent
+          args:
+            - --resync-period=1h
+            - --exclude-namespaces=kube-system,kube-public,kube-node-lease
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi

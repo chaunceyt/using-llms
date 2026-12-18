@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>agentic_000_030</title>
+<style>
+body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; background: #fff; color: #222; max-width: 1100px; }
+h1 { font-size: 16px; margin: 0 0 4px; }
+.meta { font-size: 13px; color: #555; font-family: ui-monospace, Menlo, Consolas, monospace; margin-bottom: 12px; white-space: pre-wrap; }
+.msg { border: 1px solid #e1e4e8; border-left-width: 4px; margin: 8px 0; padding: 6px 10px; background: #fafbfc; }
+.msg .role { font-size: 12px; font-weight: 600; color: #555; margin-bottom: 4px; }
+.system { border-left-color: #888; }
+.user { border-left-color: #0969da; }
+.nudge { border-left-color: #9a6700; }
+.assistant { border-left-color: #1a7f37; background: #fff; }
+.tool { border-left-color: #8250df; }
+.tool.err { border-left-color: #cf222e; }
+pre { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; background: #fff; border: 1px solid #e1e4e8; padding: 6px 8px; margin: 4px 0; white-space: pre-wrap; word-wrap: break-word; }
+.reasoning pre { color: #57606a; background: #f6f8fa; }
+.call { font-size: 12px; font-weight: 600; color: #8250df; margin-top: 6px; }
+details > summary { cursor: pointer; font-size: 12px; color: #555; }
+.empty { font-size: 12px; color: #888; font-style: italic; }
+</style>
+</head>
+<body>
+<h1>agentic_000_030</h1>
+<div class="meta">agentic_000_030 · python · stop=finished · turns=16</div>
+<div class="msg system"><details><summary>system prompt</summary><pre>You are an expert python engineer working in an existing repository.
+
+Resolve the user&#39;s request by editing files with the tools provided.
+
+How this session works:
+- You are working autonomously. There is no human watching; nobody will answer
+  questions, approve a plan, or read progress reports.
+- Every reply you send must contain at least one tool call until the task is
+  done. A reply that contains only text does nothing: no work happens and the
+  turn is wasted. Do not stop to describe what you are about to do; do it.
+- The session ends only when you call `finish`. Call it once the change is
+  made, and not before. Only the files as you leave them are evaluated.
+
+Important constraints:
+- You cannot run the code, the tests, or any shell command. The only feedback
+  available is the `lint` tool, which reports syntax and type problems.
+- The repository already has a test suite that will be run against your work
+  after you finish, but you cannot see it or run it. Do not create test files.
+- Read enough of the code to understand it before editing. A change that only
+  makes the symptom go away will usually fail the tests.
+- Make the smallest correct change. Do not reformat or refactor unrelated code.
+
+Keep calling tools until the change is complete, then call `finish`.</pre></details></div><div class="msg user"><div class="role">user</div><pre>Repository files:
+  README.md (55 lines)
+  flow/__init__.py (27 lines)
+  flow/calendar.py (59 lines)
+  flow/clock.py (22 lines)
+  flow/errors.py (58 lines)
+  flow/expressions.py (109 lines)
+  flow/graph.py (119 lines)
+  flow/metrics.py (26 lines)
+  flow/resources.py (63 lines)
+  flow/retry.py (46 lines)
+  flow/scheduler.py (179 lines)
+  flow/serialize.py (48 lines)
+  flow/state.py (79 lines)
+  flow/task.py (49 lines)
+  flow/validation.py (62 lines)
+
+Task:
+Two problems with retries, reported together.
+
+1. A task that has failed and is waiting to be retried never becomes eligible
+   again, no matter how far the clock is advanced. The run simply stalls.
+
+2. Separately, capacity is not returned when an attempt fails, so a pool drains
+   over the life of a run until nothing can be admitted.</pre></div><div class="msg assistant"><div class="role">assistant &middot; turn 1</div><pre>I&#39;ll start by exploring the repository structure and understanding the retry logic.</pre><div class="call">&rarr; read_file <span style="font-weight:400;color:#888">MbUtjgiMugxMgFE2xzSwYQK7SJVGWpKR</span></div><pre>&#34;{\&#34;path\&#34;:\&#34;flow/scheduler.py\&#34;}&#34;</pre><div class="call">&rarr; read_file <span style="font-weight:400;color:#888">4AMsD2I4MNPqg3QFtrtJJr72efWmWBxx</span></div><pre>&#34;{\&#34;path\&#34;:\&#34;flow/retry.py\&#34;}&#34;</pre></div><div class="msg tool"><div class="role">tool result &middot; read_file</div><pre>flow/scheduler.py (178 lines total)
+  1	&#34;&#34;&#34;The scheduler: decides what may run, and drives a run to completion.&#34;&#34;&#34;
+  2	from typing import Dict, List, Mapping, Optional, Sequence
+  3	
+  4	from . import state as st
+  5	from .calendar import Calendar
+  6	from .clock import Clock
+  7	from .expressions import evaluate
+  8	from .graph import TaskGraph
+  9	from .metrics import Metrics
+ 10	from .resources import ResourcePool
+ 11	from .task import Task
+ 12	
+ 13	
+ 14	class Scheduler:
+ 15	    &#34;&#34;&#34;Turns a graph plus a run state into a sequence of dispatch decisions.
+ 16	
+ 17	    The scheduler never executes anything itself. `next_batch` reports what is
+ 18	    eligible right now, and the caller reports back what happened. That split
+ 19	    keeps the admission rules testable without running any work.
+ 20	    &#34;&#34;&#34;
+ 21	
+ 22	    def __init__(self, graph: TaskGraph, pool: ResourcePool,
+ 23	                 calendar: Optional[Calendar] = None,
+ 24	                 clock: Optional[Clock] = None,
+ 25	                 metrics: Optional[Metrics] = None,
+ 26	                 max_parallel: int = 0):
+ 27	        self.graph = graph
+ 28	        self.pool = pool
+ 29	        self.calendar = calendar or Calendar()
+ 30	        self.clock = clock or Clock()
+ 31	        self.metrics = metrics or Metrics()
+ 32	        self.max_parallel = max_parallel
+ 33	
+ 34	    # -- eligibility -----------------------------------------------------
+ 35	
+ 36	    def upstream_satisfied(self, task: Task, state: st.RunState) -&gt; bool:
+ 37	        &#34;&#34;&#34;True when every dependency has finished successfully.
+ 38	
+ 39	        A dependency that was skipped does not satisfy anything downstream:
+ 40	        its result was never produced, so anything needing it is skipped too.
+ 41	        &#34;&#34;&#34;
+ 42	        for upstream in task.depends_on:
+ 43	            if state.get(upstream) != st.SUCCEEDED:
+ 44	                return False
+ 45	        return True
+ 46	
+ 47	    def upstream_settled(self, task: Task, state: st.RunState) -&gt; bool:
+ 48	        &#34;&#34;&#34;True once no dependency can change state again.&#34;&#34;&#34;
+ 49	        return all(state.is_terminal(u) for u in task.depends_on)
+ 50	
+ 51	    def condition_holds(self, task: Task, state: st.RunState) -&gt; bool:
+ 52	        &#34;&#34;&#34;Evaluate the task&#39;s condition against upstream results.&#34;&#34;&#34;
+ 53	        if not task.condition:
+ 54	            return True
+ 55	        facts = {tid: state.results.get(tid, False)
+ 56	                 for tid in self.graph.ancestors_of(task.task_id)
+ 57	                 if state.get(tid) == st.SUCCEEDED}
+ 58	        return evaluate(task.condition, facts)
+ 59	
+ 60	    def running_count(self, state: st.RunState) -&gt; int:
+ 61	        return len(state.in_status(st.RUNNING))
+ 62	
+ 63	    def eligible(self, state: st.RunState) -&gt; List[str]:
+ 64	        &#34;&#34;&#34;Every task that could be dispatched now, in dispatch order.&#34;&#34;&#34;
+ 65	        when = self.clock.now()
+ 66	        if not self.calendar.is_open(when):
+ 67	            return []
+ 68	
+ 69	        candidates: List[Task] = []
+ 70	        for task_id in self.graph.ids():
+ 71	            if state.get(task_id) not in (st.PENDING, st.READY):
+ 72	                continue
+ 73	            task = self.graph.get(task_id)
+ 74	            if not self.upstream_satisfied(task, state):
+ 75	                continue
+ 76	            if not self.condition_holds(task, state):
+ 77	                continue
+ 78	            earliest = state.ready_at.get(task_id)
+ 79	            if earliest is not None and when &lt; earliest:
+ 80	                continue
+ 81	            candidates.append(task)
+ 82	
+ 83	        candidates.sort(key=lambda t: t.sort_key())
+ 84	        return [t.task_id for t in candidates]
+ 85	
+ 86	    def next_batch(self, state: st.RunState) -&gt; List[str]:
+ 87	        &#34;&#34;&#34;The eligible tasks that also fit within resources and parallelism.
+ 88	
+ 89	        Resource checks are cumulative across the batch: two tasks that each
+ 90	        fit on their own must not both be admitted when together they exceed
+ 91	        the pool.
+ 92	        &#34;&#34;&#34;
+ 93	        chosen: List[str] = []
+ 94	        reserved: Dict[str, int] = {}
+ 95	        in_flight = self.running_count(state)
+ 96	
+ 97	        for task_id in self.eligible(state):
+ 98	            if self.max_parallel and in_flight + len(chosen) &gt;= self.max_parallel:
+ 99	                break
+100	            task = self.graph.get(task_id)
+101	            fits = True
+102	            for request in task.resources:
+103	                already = reserved.get(request.name, 0)
+104	                if self.pool.free(request.name) - already &lt; request.amount:
+105	                    fits = False
+106	                    break
+107	            if not fits:
+108	                continue
+109	            for request in task.resources:
+110	                reserved[request.name] = reserved.get(request.name, 0) + request.amount
+111	            chosen.append(task_id)
+112	        return chosen
+113	
+114	    # -- transitions -----------------------------------------------------
+115	
+116	    def start(self, task_id: str, state: st.RunState) -&gt; None:
+117	        task = self.graph.get(task_id)
+118	        if state.get(task_id) == st.PENDING:
+119	            state.set(task_id, st.READY)
+120	        elif state.get(task_id) == st.RETRYING:
+121	            state.set(task_id, st.READY)
+122	        self.pool.acquire(task_id, task.resources)
+123	        state.set(task_id, st.RUNNING)
+124	        state.record_attempt(task_id)
+125	        self.metrics.record(self.clock.now(), task_id, &#34;started&#34;)
+126	
+127	    def finish(self, task_id: str, state: st.RunState, result: object = None) -&gt; None:
+128	        self.pool.release(task_id)
+129	        state.succeed(task_id, result)
+130	        self.metrics.record(self.clock.now(), task_id, &#34;succeeded&#34;)
+131	
+132	    def fail(self, task_id: str, state: st.RunState) -&gt; str:
+133	        &#34;&#34;&#34;Record a failed attempt, retrying it if the policy still allows.
+134	
+135	        The pool is released on every failure, not only the last one: a task
+136	        that is going to be retried must not keep holding capacity while it
+137	        waits out its backoff.
+138	        &#34;&#34;&#34;
+139	        task = self.graph.get(task_id)
+140	        attempts = state.attempts.get(task_id, 0)
+141	        if task.retry.should_retry(attempts):
+142	            state.set(task_id, st.RETRYING)
+143	            delay = task.retry.delay_for(attempts)
+144	            state.ready_at[task_id] = self.clock.now() + delay
+145	            self.metrics.record(self.clock.now(), task_id, &#34;retrying&#34;)
+146	            return st.RETRYING
+147	        state.set(task_id, st.FAILED)
+148	        self.metrics.record(self.clock.now(), task_id, &#34;failed&#34;)
+149	        self.cascade_skip(task_id, state)
+150	        return st.FAILED
+151	
+152	    def cascade_skip(self, task_id: str, state: st.RunState) -&gt; List[str]:
+153	        &#34;&#34;&#34;Skip everything downstream of a task that will never succeed.&#34;&#34;&#34;
+154	        skipped: List[str] = []
+155	        for downstream in sorted(self.graph.descendants_of(task_id)):
+156	            if state.get(downstream) in (st.PENDING, st.READY):
+157	                state.set(downstream, st.SKIPPED)
+158	                self.metrics.record(self.clock.now(), downstream, &#34;skipped&#34;)
+159	                skipped.append(downstream)
+160	        return skipped
+161	
+162	    def settle_unreachable(self, state: st.RunState) -&gt; List[str]:
+163	        &#34;&#34;&#34;Skip tasks whose dependencies are settled but not all successful.&#34;&#34;&#34;
+164	        skipped: List[str] = []
+165	        for task_id in state.in_status(st.PENDING, st.READY):
+166	            task = self.graph.get(task_id)
+167	            if not self.upstream_settled(task, state):
+168	                continue
+169	            if not self.upstream_satisfied(task, state):
+170	                state.set(task_id, st.SKIPPED)
+171	                skipped.append(task_id)
+172	            elif not self.condition_holds(task, state):
+173	                state.set(task_id, st.SKIPPED)
+174	                skipped.append(task_id)
+175	        return skipped
+176	
+177	    def new_state(self) -&gt; st.RunState:
+178	        return st.RunState(self.graph.ids())</pre></div><div class="msg tool"><div class="role">tool result &middot; read_file</div><pre>flow/retry.py (45 lines total)
+ 1	&#34;&#34;&#34;Retry policies.
+ 2	
+ 3	Backoff is deterministic on purpose: a scheduler test that depended on jitter
+ 4	would be flaky, and the engine&#39;s own behaviour must be reproducible.
+ 5	&#34;&#34;&#34;
+ 6	from dataclasses import dataclass
+ 7	
+ 8	
+ 9	@dataclass(frozen=True)
+10	class RetryPolicy:
+11	    &#34;&#34;&#34;How many times to retry, and how long to wait between attempts.
+12	
+13	    `max_attempts` counts the *total* number of attempts, so the default of 1
+14	    means a task runs once and is not retried.
+15	    &#34;&#34;&#34;
+16	    max_attempts: int = 1
+17	    base_delay: float = 1.0
+18	    multiplier: float = 2.0
+19	    max_delay: float = 300.0
+20	
+21	    def __post_init__(self):
+22	        if self.max_attempts &lt; 1:
+23	            raise ValueError(&#34;max_attempts must be at least 1&#34;)
+24	        if self.base_delay &lt; 0:
+25	            raise ValueError(&#34;base_delay must not be negative&#34;)
+26	        if self.multiplier &lt; 1.0:
+27	            raise ValueError(&#34;multiplier must be at least 1.0&#34;)
+28	
+29	    def should_retry(self, attempts_made: int) -&gt; bool:
+30	        &#34;&#34;&#34;True when another attempt is still allowed.&#34;&#34;&#34;
+31	        return attempts_made &lt; self.max_attempts
+32	
+33	    def delay_for(self, attempts_made: int) -&gt; float:
+34	        &#34;&#34;&#34;Seconds to wait before attempt number `attempts_made` + 1.
+35	
+36	        The first retry waits `base_delay`; each subsequent one multiplies by
+37	        `multiplier`, clamped at `max_delay`.
+38	        &#34;&#34;&#34;
+39	        if attempts_made &lt; 1:
+40	            return 0.0
+41	        delay = self.base_delay * (self.multiplier ** (attempts_made - 1))
+42	        return min(delay, self.max_delay)
+43	
+44	
+45	NO_RETRY = RetryPolicy(max_attempts=1)</pre></div><div class="msg assistant"><div class="role">assistant &middot; turn 2</div><div class="call">&rarr; read_file <span style="font-weight:400;color:#888">kxIBHuDBo0nGjvLJeBJxJb4GcZDguoNg</span></div><pre>&#34;{\&#34;path\&#34;:\&#34;flow/state.py\&#34;}&#34;</pre><div class="call">&rarr; read_file <span style="font-weight:400;color:#888">Vqqg2dOJCMZKEU79CfEIDlD3oIx3VJyZ</span></div><pre>&#34;{\&#34;path\&#34;:\&#34;flow/resources.py\&#34;}&#34;</pre></div><div class="msg tool"><div class="role">tool result &middot; read_file</div><pre>flow/state.py (78 lines total)
+ 1	&#34;&#34;&#34;Run state: the status of every task in one execution of a graph.&#34;&#34;&#34;
+ 2	from typing import Dict, Iterable, List, Optional, Set
+ 3	
+ 4	from .errors import IllegalTransition, UnknownTask
+ 5	
+ 6	PENDING = &#34;pending&#34;
+ 7	READY = &#34;ready&#34;
+ 8	RUNNING = &#34;running&#34;
+ 9	SUCCEEDED = &#34;succeeded&#34;
+10	FAILED = &#34;failed&#34;
+11	RETRYING = &#34;retrying&#34;
+12	SKIPPED = &#34;skipped&#34;
+13	
+14	TERMINAL = frozenset({SUCCEEDED, FAILED, SKIPPED})
+15	
+16	# Which moves the engine permits. A task that has finished stays finished:
+17	# re-running one would silently invalidate everything computed downstream of it.
+18	ALLOWED: Dict[str, Set[str]] = {
+19	    PENDING: {READY, SKIPPED},
+20	    READY: {RUNNING, SKIPPED, PENDING},
+21	    RUNNING: {SUCCEEDED, FAILED, RETRYING},
+22	    RETRYING: {READY, FAILED},
+23	    SUCCEEDED: set(),
+24	    FAILED: set(),
+25	    SKIPPED: set(),
+26	}
+27	
+28	
+29	class RunState:
+30	    &#34;&#34;&#34;Mutable status of each task, plus attempt counts and results.&#34;&#34;&#34;
+31	
+32	    def __init__(self, task_ids: Iterable[str]):
+33	        self.status: Dict[str, str] = {tid: PENDING for tid in task_ids}
+34	        self.attempts: Dict[str, int] = {tid: 0 for tid in self.status}
+35	        self.results: Dict[str, object] = {}
+36	        self.ready_at: Dict[str, float] = {}
+37	
+38	    def _check(self, task_id: str) -&gt; str:
+39	        if task_id not in self.status:
+40	            raise UnknownTask(task_id)
+41	        return self.status[task_id]
+42	
+43	    def get(self, task_id: str) -&gt; str:
+44	        return self._check(task_id)
+45	
+46	    def set(self, task_id: str, new: str) -&gt; str:
+47	        old = self._check(task_id)
+48	        if new not in ALLOWED.get(old, set()):
+49	            raise IllegalTransition(task_id, old, new)
+50	        self.status[task_id] = new
+51	        return new
+52	
+53	    def record_attempt(self, task_id: str) -&gt; int:
+54	        self._check(task_id)
+55	        self.attempts[task_id] = self.attempts.get(task_id, 0) + 1
+56	        return self.attempts[task_id]
+57	
+58	    def succeed(self, task_id: str, result: object = None) -&gt; None:
+59	        self.set(task_id, SUCCEEDED)
+60	        self.results[task_id] = result
+61	
+62	    def is_terminal(self, task_id: str) -&gt; bool:
+63	        return self._check(task_id) in TERMINAL
+64	
+65	    def in_status(self, *wanted: str) -&gt; List[str]:
+66	        return sorted(tid for tid, s in self.status.items() if s in wanted)
+67	
+68	    def unfinished(self) -&gt; List[str]:
+69	        return sorted(tid for tid, s in self.status.items() if s not in TERMINAL)
+70	
+71	    def is_complete(self) -&gt; bool:
+72	        return all(s in TERMINAL for s in self.status.values())
+73	
+74	    def counts(self) -&gt; Dict[str, int]:
+75	        out: Dict[str, int] = {}
+76	        for s in self.status.values():
+77	            out[s] = out.get(s, 0) + 1
+78	        return out</pre></div><div class="msg tool"><div class="role">tool result &middot; read_file</div><pre>flow/resources.py (62 lines total)
+ 1	&#34;&#34;&#34;Named resource pools with fixed capacity.&#34;&#34;&#34;
+ 2	from typing import Dict, Iterable, List, Mapping, Tuple
+ 3	
+ 4	from .errors import ResourceExhausted, UnknownResource
+ 5	from .task import ResourceRequest
+ 6	
+ 7	
+ 8	class ResourcePool:
+ 9	    &#34;&#34;&#34;Tracks how much of each named resource is currently held.
+10	
+11	    Holdings are recorded per task so that releasing is exact: a task gives
+12	    back precisely what it took, which is what keeps a failed attempt from
+13	    leaking capacity for the rest of the run.
+14	    &#34;&#34;&#34;
+15	
+16	    def __init__(self, capacity: Mapping[str, int]):
+17	        for name, total in capacity.items():
+18	            if total &lt; 0:
+19	                raise ValueError(f&#34;capacity for {name!r} must not be negative&#34;)
+20	        self.capacity: Dict[str, int] = dict(capacity)
+21	        self._held: Dict[str, Dict[str, int]] = {}
+22	
+23	    def free(self, name: str) -&gt; int:
+24	        if name not in self.capacity:
+25	            raise UnknownResource(name)
+26	        used = sum(held.get(name, 0) for held in self._held.values())
+27	        return self.capacity[name] - used
+28	
+29	    def can_admit(self, requests: Iterable[ResourceRequest]) -&gt; bool:
+30	        for request in requests:
+31	            if request.name not in self.capacity:
+32	                raise UnknownResource(request.name)
+33	            if self.free(request.name) &lt; request.amount:
+34	                return False
+35	        return True
+36	
+37	    def acquire(self, task_id: str, requests: Iterable[ResourceRequest]) -&gt; None:
+38	        &#34;&#34;&#34;Take every request at once, or nothing at all.&#34;&#34;&#34;
+39	        requests = list(requests)
+40	        for request in requests:
+41	            if request.name not in self.capacity:
+42	                raise UnknownResource(request.name)
+43	            if self.free(request.name) &lt; request.amount:
+44	                raise ResourceExhausted(request.name, request.amount,
+45	                                        self.free(request.name))
+46	        holding = self._held.setdefault(task_id, {})
+47	        for request in requests:
+48	            holding[request.name] = holding.get(request.name, 0) + request.amount
+49	
+50	    def release(self, task_id: str) -&gt; Dict[str, int]:
+51	        &#34;&#34;&#34;Give back everything `task_id` holds. Safe to call twice.&#34;&#34;&#34;
+52	        return self._held.pop(task_id, {})
+53	
+54	    def held_by(self, task_id: str) -&gt; Dict[str, int]:
+55	        return dict(self._held.get(task_id, {}))
+56	
+57	    def in_use(self) -&gt; Dict[str, int]:
+58	        out: Dict[str, int] = {name: 0 for name in self.capacity}
+59	        for holding in self._held.values():
+60	            for name, amount in holding.items():
+61	                out[name] = out.get(name, 0) + amount
+62	        return out</pre></div><div class="msg assistant"><div class="role">assistant &middot; turn 3</div><details class="reasoning" open><summary>reasoning (691 chars)</summary><pre>Now let&#39;s analyze the two bugs.
+
+Bug 2: `fail` never calls `self.pool.release(task_id)`. The docstring says the pool is released on every failure. So add `self.pool.release(task_id)` at the start of `fail`.
+
+Bug 1: A task in RETRYING never becomes eligible again. `eligible` only considers statuses PENDING and READY. RETRYING is a non-terminal state waiting out its backoff. So when the clock advances past `ready_at`, the task should move RETRYING -&gt; READY. Options: in `eligible`, include RETRYING tasks whose `ready_at` has passed. Or add a `wake`/`promote` step. Let&#39;s look at other files: metrics, graph, clock, task, __init__, serialize, validation to see if there&#39;s an expected hook.</pre></details><div class="call">&rarr; read_file <span style="font-weight:400;color:#888">8m62P5DRyyqzrlR6U2wafk4eFbkKHSSF</span></div><pre>&#34;{\&#34;path\&#34;:\&#34;flow/__init__.py\&#34;}&#34;</pre><div class="call">&rarr; read_file <span style="font-weight:400;color:#888">rHMTJIT0lQVpxk7nSr1Rn9KqkLojfWwW</span></div><pre>&#34;{\&#34;path\&#34;:\&#34;flow/task.py\&#34;}&#34;</pre><div class="call">&rarr; read_file <span style="font-weight:400;color:#888">umKnyeYxhKfIgyEMiXotsK5BClz1ZQQC</span></div><pre>&#34;{\&#34;path\&#34;:\&#34;flow/clock.py\&#34;}&#34;</pre><div class="call">&rarr; read_file <span style="font-weight:400;color:#888">FDOTxfqQozw8jsu1ZFWD5pHjF6XOYXH6</span></div><pre>&#34;{\&#34;path\&#34;:\&#34;flow/graph.py\&#34;}&#34;</pre></div><div class="msg tool"><div class="role">tool result &middot; read_file</div><pre>flow/__init__.py (26 lines total)
+ 1	&#34;&#34;&#34;A small workflow engine: graphs of tasks, run state, and a scheduler.&#34;&#34;&#34;
+ 2	from .calendar import Calendar, Window
+ 3	from .clock import Clock
+ 4	from .errors import (CyclicGraph, DuplicateTask, ExpressionError, FlowError,
+ 5	                     GraphError, IllegalTransition, ResourceExhausted,
+ 6	                     SerializationError, UnknownResource, UnknownTask)
+ 7	from .expressions import evaluate, names_in, tokenize
+ 8	from .graph import TaskGraph
+ 9	from .metrics import Metrics
+10	from .resources import ResourcePool
+11	from .retry import NO_RETRY, RetryPolicy
+12	from .scheduler import Scheduler
+13	from .serialize import dump_state, load_state, round_trip
+14	from .state import RunState
+15	from .task import ResourceRequest, Task
+16	from .validation import validate_all
+17	
+18	__all__ = [
+19	    &#34;Calendar&#34;, &#34;Window&#34;, &#34;Clock&#34;, &#34;TaskGraph&#34;, &#34;Metrics&#34;, &#34;ResourcePool&#34;,
+20	    &#34;RetryPolicy&#34;, &#34;NO_RETRY&#34;, &#34;Scheduler&#34;, &#34;RunState&#34;, &#34;Task&#34;,
+21	    &#34;ResourceRequest&#34;, &#34;validate_all&#34;, &#34;evaluate&#34;, &#34;names_in&#34;, &#34;tokenize&#34;,
+22	    &#34;dump_state&#34;, &#34;load_state&#34;, &#34;round_trip&#34;,
+23	    &#34;FlowError&#34;, &#34;GraphError&#34;, &#34;CyclicGraph&#34;, &#34;DuplicateTask&#34;, &#34;UnknownTask&#34;,
+24	    &#34;IllegalTransition&#34;, &#34;ResourceExhausted&#34;, &#34;UnknownResource&#34;,
+25	    &#34;ExpressionError&#34;, &#34;SerializationError&#34;,
+26	]</pre></div><div class="msg tool"><div class="role">tool result &middot; read_file</div><pre>flow/task.py (48 lines total)
+ 1	&#34;&#34;&#34;Task definitions.&#34;&#34;&#34;
+ 2	from dataclasses import dataclass, field
+ 3	from typing import FrozenSet, Optional, Tuple
+ 4	
+ 5	from .retry import RetryPolicy
+ 6	
+ 7	
+ 8	@dataclass(frozen=True)
+ 9	class ResourceRequest:
+10	    &#34;&#34;&#34;How much of a named pool a task holds while it runs.&#34;&#34;&#34;
+11	    name: str
+12	    amount: int = 1
+13	
+14	    def __post_init__(self):
+15	        if self.amount &lt;= 0:
+16	            raise ValueError(&#34;resource amount must be positive&#34;)
+17	
+18	
+19	@dataclass(frozen=True)
+20	class Task:
+21	    &#34;&#34;&#34;One unit of work in the graph.
+22	
+23	    `priority` is highest-first. Ties are broken by task id so that a schedule
+24	    is reproducible across runs -- two tasks of equal priority must not swap
+25	    places depending on dictionary ordering.
+26	    &#34;&#34;&#34;
+27	    task_id: str
+28	    depends_on: FrozenSet[str] = frozenset()
+29	    priority: int = 0
+30	    resources: Tuple[ResourceRequest, ...] = ()
+31	    retry: RetryPolicy = field(default_factory=lambda: RetryPolicy())
+32	    condition: Optional[str] = None
+33	
+34	    def __post_init__(self):
+35	        if not self.task_id:
+36	            raise ValueError(&#34;task_id must not be empty&#34;)
+37	        if self.task_id in self.depends_on:
+38	            raise ValueError(f&#34;{self.task_id} depends on itself&#34;)
+39	
+40	    def sort_key(self) -&gt; Tuple[int, str]:
+41	        return (-self.priority, self.task_id)
+42	
+43	    def requires(self, name: str) -&gt; int:
+44	        &#34;&#34;&#34;Units of `name` this task needs, zero when it needs none.&#34;&#34;&#34;
+45	        for request in self.resources:
+46	            if request.name == name:
+47	                return request.amount
+48	        return 0</pre></div><div class="msg tool"><div class="role">tool result &middot; read_file</div><pre>flow/clock.py (21 lines total)
+ 1	&#34;&#34;&#34;Time source.
+ 2	
+ 3	Everything that needs the current time takes a Clock, so a run can be replayed
+ 4	deterministically in tests instead of depending on the wall clock.
+ 5	&#34;&#34;&#34;
+ 6	
+ 7	
+ 8	class Clock:
+ 9	    &#34;&#34;&#34;Monotonic seconds since the run started.&#34;&#34;&#34;
+10	
+11	    def __init__(self, start: float = 0.0):
+12	        self._now = float(start)
+13	
+14	    def now(self) -&gt; float:
+15	        return self._now
+16	
+17	    def advance(self, seconds: float) -&gt; float:
+18	        if seconds &lt; 0:
+19	            raise ValueError(&#34;cannot move a clock backwards&#34;)
+20	        self._now += float(seconds)
+21	        return self._now</pre></div><div class="msg tool"><div class="role">tool result &middot; read_file</div><pre>flow/graph.py (118 lines total)
+  1	&#34;&#34;&#34;The task graph: dependency structure and traversal.&#34;&#34;&#34;
+  2	from typing import Dict, Iterable, Iterator, List, Optional, Set
+  3	
+  4	from .errors import CyclicGraph, DuplicateTask, UnknownTask
+  5	from .task import Task
+  6	
+  7	
+  8	class TaskGraph:
+  9	    &#34;&#34;&#34;A directed acyclic graph of tasks, keyed by task id.
+ 10	
+ 11	    Edges point from a dependency to the task that needs it: if B depends on A
+ 12	    then A is *upstream* of B, and B is a *dependent* of A.
+ 13	    &#34;&#34;&#34;
+ 14	
+ 15	    def __init__(self, tasks: Optional[Iterable[Task]] = None):
+ 16	        self._tasks: Dict[str, Task] = {}
+ 17	        self._dependents: Dict[str, Set[str]] = {}
+ 18	        for task in tasks or ():
+ 19	            self.add(task)
+ 20	
+ 21	    # -- construction ----------------------------------------------------
+ 22	
+ 23	    def add(self, task: Task) -&gt; Task:
+ 24	        if task.task_id in self._tasks:
+ 25	            raise DuplicateTask(task.task_id)
+ 26	        self._tasks[task.task_id] = task
+ 27	        self._dependents.setdefault(task.task_id, set())
+ 28	        for upstream in task.depends_on:
+ 29	            self._dependents.setdefault(upstream, set()).add(task.task_id)
+ 30	        return task
+ 31	
+ 32	    def validate(self) -&gt; None:
+ 33	        &#34;&#34;&#34;Check every dependency resolves and the graph is acyclic.&#34;&#34;&#34;
+ 34	        for task in self._tasks.values():
+ 35	            for upstream in task.depends_on:
+ 36	                if upstream not in self._tasks:
+ 37	                    raise UnknownTask(upstream)
+ 38	        self.topological_order()
+ 39	
+ 40	    # -- access ----------------------------------------------------------
+ 41	
+ 42	    def __len__(self) -&gt; int:
+ 43	        return len(self._tasks)
+ 44	
+ 45	    def __contains__(self, task_id: object) -&gt; bool:
+ 46	        return task_id in self._tasks
+ 47	
+ 48	    def __iter__(self) -&gt; Iterator[Task]:
+ 49	        return iter(self._tasks.values())
+ 50	
+ 51	    def get(self, task_id: str) -&gt; Task:
+ 52	        if task_id not in self._tasks:
+ 53	            raise UnknownTask(task_id)
+ 54	        return self._tasks[task_id]
+ 55	
+ 56	    def ids(self) -&gt; List[str]:
+ 57	        return sorted(self._tasks)
+ 58	
+ 59	    def upstream_of(self, task_id: str) -&gt; Set[str]:
+ 60	        &#34;&#34;&#34;Direct dependencies of `task_id`.&#34;&#34;&#34;
+ 61	        return set(self.get(task_id).depends_on)
+ 62	
+ 63	    def dependents_of(self, task_id: str) -&gt; Set[str]:
+ 64	        &#34;&#34;&#34;Tasks that directly depend on `task_id`.&#34;&#34;&#34;
+ 65	        if task_id not in self._tasks:
+ 66	            raise UnknownTask(task_id)
+ 67	        return set(self._dependents.get(task_id, ()))
+ 68	
+ 69	    def roots(self) -&gt; List[str]:
+ 70	        &#34;&#34;&#34;Tasks with no dependencies, in sorted order.&#34;&#34;&#34;
+ 71	        return sorted(t.task_id for t in self._tasks.values() if not t.depends_on)
+ 72	
+ 73	    def leaves(self) -&gt; List[str]:
+ 74	        return sorted(tid for tid in self._tasks
+ 75	                      if not self._dependents.get(tid))
+ 76	
+ 77	    # -- traversal -------------------------------------------------------
+ 78	
+ 79	    def descendants_of(self, task_id: str) -&gt; Set[str]:
+ 80	        &#34;&#34;&#34;Everything reachable downstream of `task_id`, excluding itself.&#34;&#34;&#34;
+ 81	        seen: Set[str] = set()
+ 82	        stack = list(self.dependents_of(task_id))
+ 83	        while stack:
+ 84	            current = stack.pop()
+ 85	            if current in seen:
+ 86	                continue
+ 87	            seen.add(current)
+ 88	            stack.extend(self._dependents.get(current, ()))
+ 89	        return seen
+ 90	
+ 91	    def ancestors_of(self, task_id: str) -&gt; Set[str]:
+ 92	        &#34;&#34;&#34;Everything `task_id` transitively depends on.&#34;&#34;&#34;
+ 93	        seen: Set[str] = set()
+ 94	        stack = list(self.upstream_of(task_id))
+ 95	        while stack:
+ 96	            current = stack.pop()
+ 97	            if current in seen:
+ 98	                continue
+ 99	            seen.add(current)
+100	            stack.extend(self.get(current).depends_on)
+101	        return seen
+102	
+103	    def topological_order(self) -&gt; List[str]:
+104	        &#34;&#34;&#34;A dependency-respecting order, ties broken by id for determinism.&#34;&#34;&#34;
+105	        indegree = {tid: len(self._tasks[tid].depends_on) for tid in self._tasks}
+106	        ready = sorted(tid for tid, n in indegree.items() if n == 0)
+107	        order: List[str] = []
+108	        while ready:
+109	            current = ready.pop(0)
+110	            order.append(current)
+111	            for downstream in sorted(self._dependents.get(current, ())):
+112	                indegree[downstream] -= 1
+113	                if indegree[downstream] == 0:
+114	                    ready.append(downstream)
+115	            ready.sort()
+116	        if len(order) != len(self._tasks):
+117	            raise CyclicGraph(sorted(set(self._tasks) - set(order)))
+118	        return order</pre></div><div class="msg assistant"><div class="role">assistant &middot; turn 4</div><details class="reasoning" open><summary>reasoning (1418 chars)</summary><pre>Now the two bugs:
+
+1. Retry never becomes eligible again: `eligible` only considers tasks in `(PENDING, READY)`. A task in RETRYING is never considered. So it stalls. Fix: include RETRYING in the eligibility check, and the ready_at gate handles the backoff. Also `start` handles RETRYING -&gt; READY transition already. So fix in `eligible`.
+
+Wait, but also `settle_unreachable` iterates PENDING, READY — a RETRYING task isn&#39;t terminal, so `upstream_settled` of a downstream would be False... Actually the downstream&#39;s upstream_settled checks is_terminal for each dependency; RETRYING is not terminal, so downstream waits. That&#39;s fine. But if the task eventually FAILS, then cascade_skip handles.
+
+Hmm, but there might be an issue: after failing finally, state FAILED, downstream cascade skip. OK.
+
+But careful about `upstream_satisfied` — a RETRYING task is not SUCCEEDED so downstream not satisfied. Fine.
+
+2. Capacity not returned on failure: `fail` never calls `self.pool.release(task_id)`. The docstring says &#34;The pool is released on every failure, not only the last one&#34;. So add `self.pool.release(task_id)` at the start of `fail`.
+
+Let me check serialize/validation/metrics for related handling.
+
+Also check `eligible` gating on ready_at for RETRYING tasks: `state.ready_at.get(task_id)` — set on failure. Good.
+
+Let&#39;s also check validation.py and serialize.py quickly to see if statuses lists need RETRYING.</pre></details><div class="call">&rarr; read_file <span style="font-weight:400;color:#888">IAW6e8LPkM8jzNqnHmh38zQsY9FsLNdf</span></div><pre>&#34;{\&#34;path\&#34;:\&#34;flow/validation.py\&#34;}&#34;</pre><div class="call">&rarr; read_file <span style="font-weight:400;color:#888">9Exn0qPjVBwTd050h42bZjxZ07o385Dx</span></div><pre>&#34;{\&#34;path\&#34;:\&#34;flow/serialize.py\&#34;}&#34;</pre></div><div class="msg tool"><div class="role">tool result &middot; read_file</div><pre>flow/validation.py (61 lines total)
+ 1	&#34;&#34;&#34;Static checks run before a graph is executed.&#34;&#34;&#34;
+ 2	from typing import List, Mapping
+ 3	
+ 4	from .expressions import names_in
+ 5	from .graph import TaskGraph
+ 6	
+ 7	
+ 8	def check_dependencies(graph: TaskGraph) -&gt; List[str]:
+ 9	    &#34;&#34;&#34;Every dependency must name a task that exists.&#34;&#34;&#34;
+10	    problems: List[str] = []
+11	    known = set(graph.ids())
+12	    for task in graph:
+13	        for upstream in sorted(task.depends_on):
+14	            if upstream not in known:
+15	                problems.append(f&#34;{task.task_id} depends on unknown {upstream}&#34;)
+16	    return problems
+17	
+18	
+19	def check_resources(graph: TaskGraph, capacity: Mapping[str, int]) -&gt; List[str]:
+20	    &#34;&#34;&#34;A task must not ask for more of a pool than the pool can ever hold.
+21	
+22	    A request larger than total capacity can never be admitted, so the task
+23	    would wait forever rather than fail -- worth catching before the run.
+24	    &#34;&#34;&#34;
+25	    problems: List[str] = []
+26	    for task in graph:
+27	        for request in task.resources:
+28	            if request.name not in capacity:
+29	                problems.append(f&#34;{task.task_id} wants unknown resource &#34;
+30	                                f&#34;{request.name}&#34;)
+31	            elif request.amount &gt; capacity[request.name]:
+32	                problems.append(f&#34;{task.task_id} wants {request.amount} of &#34;
+33	                                f&#34;{request.name} but capacity is &#34;
+34	                                f&#34;{capacity[request.name]}&#34;)
+35	    return problems
+36	
+37	
+38	def check_conditions(graph: TaskGraph) -&gt; List[str]:
+39	    &#34;&#34;&#34;A condition may only reference tasks upstream of it.
+40	
+41	    Referring to anything else would read a result that may not have been
+42	    computed when the condition is evaluated.
+43	    &#34;&#34;&#34;
+44	    problems: List[str] = []
+45	    for task in graph:
+46	        if not task.condition:
+47	            continue
+48	        upstream = graph.ancestors_of(task.task_id)
+49	        for name in names_in(task.condition):
+50	            if name not in upstream:
+51	                problems.append(f&#34;{task.task_id} condition references {name}, &#34;
+52	                                f&#34;which is not upstream of it&#34;)
+53	    return problems
+54	
+55	
+56	def validate_all(graph: TaskGraph, capacity: Mapping[str, int]) -&gt; List[str]:
+57	    &#34;&#34;&#34;Run every check. Raises for structural faults, returns soft problems.&#34;&#34;&#34;
+58	    graph.validate()
+59	    return (check_dependencies(graph)
+60	            + check_resources(graph, capacity)
+61	            + check_conditions(graph))</pre></div><div class="msg tool"><div class="role">tool result &middot; read_file</div><pre>flow/serialize.py (47 lines total)
+ 1	&#34;&#34;&#34;Persist and restore a run in progress.
+ 2	
+ 3	A round trip must be lossless: a run reloaded from disk has to make exactly
+ 4	the decisions it would have made had it never stopped. Anything the scheduler
+ 5	reads therefore has to be written.
+ 6	&#34;&#34;&#34;
+ 7	from typing import Any, Dict
+ 8	
+ 9	from .errors import SerializationError
+10	from .state import RunState
+11	
+12	FORMAT_VERSION = 2
+13	
+14	
+15	def dump_state(state: RunState) -&gt; Dict[str, Any]:
+16	    return {
+17	        &#34;version&#34;: FORMAT_VERSION,
+18	        &#34;status&#34;: dict(state.status),
+19	        &#34;attempts&#34;: dict(state.attempts),
+20	        &#34;results&#34;: dict(state.results),
+21	        &#34;ready_at&#34;: dict(state.ready_at),
+22	    }
+23	
+24	
+25	def load_state(payload: Dict[str, Any]) -&gt; RunState:
+26	    if not isinstance(payload, dict):
+27	        raise SerializationError(&#34;payload must be a mapping&#34;)
+28	    version = payload.get(&#34;version&#34;)
+29	    if version != FORMAT_VERSION:
+30	        raise SerializationError(
+31	            f&#34;unsupported format version {version!r}, expected {FORMAT_VERSION}&#34;)
+32	    status = payload.get(&#34;status&#34;)
+33	    if not isinstance(status, dict):
+34	        raise SerializationError(&#34;missing status map&#34;)
+35	
+36	    state = RunState(status)
+37	    state.status = dict(status)
+38	    state.attempts = dict(payload.get(&#34;attempts&#34;) or {})
+39	    state.results = dict(payload.get(&#34;results&#34;) or {})
+40	    state.ready_at = dict(payload.get(&#34;ready_at&#34;) or {})
+41	    for task_id in state.status:
+42	        state.attempts.setdefault(task_id, 0)
+43	    return state
+44	
+45	
+46	def round_trip(state: RunState) -&gt; RunState:
+47	    return load_state(dump_state(state))</pre></div><div class="msg assistant"><div class="role">assistant &middot; turn 5</div><details class="reasoning" open><summary>reasoning (1553 chars)</summary><pre>Now let&#39;s analyze problem 1: a task in RETRYING never becomes eligible. In `eligible`, the loop only considers PENDING and READY. RETRYING is never reconsidered. Also `start` transitions RETRYING → READY, but `start` is only called for eligible tasks which never include RETRYING ones. So the fix: include RETRYING in eligible candidates (the ready_at check will handle the backoff). That&#39;s the natural minimal fix.
+
+Wait — also consider: the RETRYING status is not terminal, so `settle_unreachable` iterates over PENDING/READY only, fine.
+
+Also `upstream_settled` - RETRYING is not terminal so downstream waits, good.
+
+So fix 1: add `st.RETRYING` to the eligible statuses tuple.
+
+Let&#39;s check `eligible`: `if state.get(task_id) not in (st.PENDING, st.READY): continue`. Then `earliest = state.ready_at.get(task_id)`. For RETRYING tasks, ready_at is set. Good.
+
+But also for PENDING/READY tasks, ready_at may be stale... not an issue.
+
+Hmm, but should RETRYING tasks be in &#34;eligible&#34; before ready_at passes? No—the ready_at check filters. Good.
+
+Problem 2: capacity not returned on failure. `fail` doesn&#39;t call `self.pool.release(task_id)`. `start` acquires. So add `self.pool.release(task_id)` at the top of `fail`.
+
+Let me check that release is safe when nothing held — yes, `_held.pop(task_id, {})`.
+
+Let&#39;s also double check `start`: for PENDING → READY → RUNNING; RETRYING → READY → RUNNING. Fine.
+
+Now, is there something about `ready_at` needing clearing? Probably not necessary.
+
+Let me also check the README for intended behavior.</pre></details><div class="call">&rarr; read_file <span style="font-weight:400;color:#888">48zgEpkw07zHqqgF9oKdChZOkmbGRHHS</span></div><pre>&#34;{\&#34;path\&#34;:\&#34;README.md\&#34;}&#34;</pre></div><div class="msg tool"><div class="role">tool result &middot; read_file</div><pre>README.md (54 lines total)
+ 1	# flow
+ 2	
+ 3	A small workflow engine: directed graphs of tasks, run state, and a scheduler
+ 4	that decides what may run next.
+ 5	
+ 6	```python
+ 7	from flow import Task, TaskGraph, ResourcePool, Scheduler
+ 8	
+ 9	graph = TaskGraph([
+10	    Task(&#34;fetch&#34;),
+11	    Task(&#34;build&#34;, depends_on=frozenset({&#34;fetch&#34;})),
+12	    Task(&#34;test&#34;,  depends_on=frozenset({&#34;build&#34;})),
+13	])
+14	scheduler = Scheduler(graph, ResourcePool({}))
+15	state = scheduler.new_state()
+16	
+17	for task_id in scheduler.next_batch(state):
+18	    scheduler.start(task_id, state)
+19	    scheduler.finish(task_id, state, result=True)
+20	```
+21	
+22	## Layout
+23	
+24	| module | role |
+25	|---|---|
+26	| `task.py` | `Task`, `ResourceRequest` — what a unit of work declares |
+27	| `graph.py` | `TaskGraph` — dependency structure, traversal, topological order |
+28	| `state.py` | `RunState` — per-task status, the legal transitions between them |
+29	| `scheduler.py` | eligibility, batching, and the start/finish/fail transitions |
+30	| `resources.py` | `ResourcePool` — named capacities held for the duration of a task |
+31	| `retry.py` | `RetryPolicy` — attempt counting and deterministic backoff |
+32	| `calendar.py` | `Calendar`, `Window` — when tasks are permitted to start |
+33	| `expressions.py` | the condition mini-language used to gate tasks |
+34	| `validation.py` | static checks run before a graph executes |
+35	| `serialize.py` | lossless persistence of a run in progress |
+36	| `metrics.py` | counters and an event timeline |
+37	| `clock.py` | injectable time source, so runs are reproducible |
+38	
+39	## Design notes
+40	
+41	**Determinism.** Anything that could vary between runs is pinned. Ties in
+42	priority are broken by task id, topological order sorts its ready set, and
+43	retry backoff carries no jitter. Two runs of the same graph make the same
+44	decisions in the same order.
+45	
+46	**The scheduler does not execute.** It reports what is eligible; the caller
+47	runs the work and reports back. Admission rules are therefore testable without
+48	running anything.
+49	
+50	**Half-open intervals.** A calendar window is `[start, end)` throughout, so
+51	adjacent windows neither overlap nor leave a gap.
+52	
+53	**Failure propagates.** A task that will never succeed skips everything
+54	downstream of it, because those tasks depend on a result that will not exist.</pre></div><div class="msg assistant"><div class="role">assistant &middot; turn 6</div><details class="reasoning" open><summary>reasoning (4115 chars)</summary><pre>Now let&#39;s think about the two bugs.
+
+**Bug 1: A task in RETRYING never becomes eligible again.**
+
+`eligible()` only considers tasks in PENDING or READY:
+```python
+if state.get(task_id) not in (st.PENDING, st.READY):
+    continue
+```
+
+But `fail()` sets state to RETRYING and sets `ready_at`. Then, `start()` handles RETRYING -&gt; READY. But nothing moves RETRYING -&gt; READY when the backoff elapses. So RETRYING tasks never appear in eligible.
+
+The fix: RETRYING tasks should be considered by `eligible` once `when &gt;= ready_at[task_id]`, and `start` should transition RETRYING -&gt; READY (already handled). But wait — in `start`, if the state is RETRYING it sets to READY then RUNNING. That works.
+
+So minimal fix: include RETRYING in the eligible statuses, and handle the ready_at check. Currently:
+
+```python
+earliest = state.ready_at.get(task_id)
+if earliest is not None and when &lt; earliest:
+    continue
+```
+
+That already handles ready_at for both. So adding RETRYING to the tuple fixes it.
+
+Hmm, but also `settle_unreachable` iterates over PENDING, READY — RETRYING tasks are not terminal so they don&#39;t get skipped; that&#39;s fine.
+
+Also `upstream_settled` uses is_terminal — RETRYING is not terminal, so downstream tasks wait. Fine.
+
+Now, should `start` be able to go from RETRYING to READY? ALLOWED has RETRYING: {READY, FAILED}. Yes.
+
+Let me double check `eligible` ordering — RETRYING tasks that are past ready_at will be candidates. Good.
+
+**Bug 2: Capacity not returned when an attempt fails.**
+
+`fail()` never calls `self.pool.release(task_id)`. The docstring says &#34;The pool is released on every failure, not only the last one&#34;. So add `self.pool.release(task_id)` at the top of `fail()`.
+
+Note `finish` releases then succeeds. For `fail`, release at the start. But careful: `release` is safe to call twice.
+
+Hmm, but wait — there&#39;s a subtlety with `state.record_attempt` and `pool.acquire` accumulating: `acquire` uses `holding.get(name,0) + request.amount`, so a task that acquires twice without releasing accumulates. With release on fail, that&#39;s fine.
+
+Let me also check whether `start` acquires when already holding — after release on fail, next start acquires fresh. Good.
+
+Now, is there anything else about retries that&#39;s broken? Let&#39;s check `should_retry(attempts)`: `attempts_made &lt; self.max_attempts`. In `fail`, `attempts = state.attempts.get(task_id, 0)`. record_attempt incremented at start. So first attempt -&gt; attempts=1. With max_attempts=3: 1&lt;3 retry, delay_for(1) = base_delay. 2&lt;3 retry, delay 2*base. 3&lt;3 false -&gt; FAILED. Correct: 3 total attempts.
+
+`delay_for(attempts_made)`: attempts&lt;1 -&gt; 0. Fine.
+
+Now let&#39;s also double check `fail` when the task is already FAILED... not relevant.
+
+Also should the retry path clear `ready_at`? No.
+
+Another consideration: does `fail` need to handle the case where the pool release should happen before checking retry? Order doesn&#39;t matter much, but releasing first is safest.
+
+Let me also check whether there might be an issue with the calendar / `eligible` for RETRYING when `ready_at` is missing (None) — then it&#39;s immediately eligible. Fine.
+
+Now let&#39;s also consider: should `settle_unreachable` handle RETRYING tasks? If an upstream fails and a downstream is RETRYING... it can&#39;t be, since its upstream must be SUCCEEDED to run. Actually a task in RETRYING has SUCCEEDED upstreams. If a *different* upstream... no, all its upstreams must be succeeded. So no.
+
+Hmm, but there&#39;s another wrinkle: `cascade_skip` is called on final failure and skips PENDING/READY downstreams. A RETRYING downstream can&#39;t exist. Fine.
+
+Let me make the edits.
+
+Actually, wait. Let me reconsider bug 1 more carefully. Is adding RETRYING to `eligible` the right fix, or should the fix be elsewhere — e.g., a `revive`/`requeue` method that moves RETRYING -&gt; READY when backoff elapses? The `start` method explicitly handles `state.get(task_id) == st.RETRYING` -&gt; set READY. That suggests the design intends `start` to be called on a RETRYING task directly, meaning `eligible` should return RETRYING tasks. Yes, that confirms the fix.
+
+Let me apply both edits.</pre></details><pre>Now I understand both issues. Let me verify my reading of the design intent:</pre><div class="call">&rarr; search <span style="font-weight:400;color:#888">mfrM54yBJQ0hQNdzjmRWSTdnpHNb0fV1</span></div><pre>&#34;{\&#34;pattern\&#34;:\&#34;RETRYING|ready_at\&#34;}&#34;</pre></div><div class="msg tool"><div class="role">tool result &middot; search</div><pre>flow/scheduler.py:78:earliest = state.ready_at.get(task_id)
+flow/scheduler.py:120:elif state.get(task_id) == st.RETRYING:
+flow/scheduler.py:142:state.set(task_id, st.RETRYING)
+flow/scheduler.py:144:state.ready_at[task_id] = self.clock.now() + delay
+flow/scheduler.py:146:return st.RETRYING
+flow/serialize.py:21:&#34;ready_at&#34;: dict(state.ready_at),
+flow/serialize.py:40:state.ready_at = dict(payload.get(&#34;ready_at&#34;) or {})
+flow/state.py:11:RETRYING = &#34;retrying&#34;
+flow/state.py:21:RUNNING: {SUCCEEDED, FAILED, RETRYING},
+flow/state.py:22:RETRYING: {READY, FAILED},
+flow/state.py:36:self.ready_at: Dict[str, float] = {}</pre></div><div class="msg assistant"><div class="role">assistant &middot; turn 7</div><details class="reasoning" open><summary>reasoning (69 chars)</summary><pre>Confirms: nothing else moves RETRYING → READY. Now apply the fixes.</pre></details><pre>Both issues confirmed. `RETRYING` is only ever *entered* (never left), and `fail()` never calls `pool.release`.</pre><div class="call">&rarr; edit_lines <span style="font-weight:400;color:#888">7ISrwTrxrmKB3UXvwpEvNwbBxN9VYONO</span></div><pre>&#34;{\&#34;end_line\&#34;:72,\&#34;new_text\&#34;:\&#34;            if state.get(task_id) not in (st.PENDING, st.READY, st.RETRYING):\\n                continue\&#34;,\&#34;path\&#34;:\&#34;flow/scheduler.py\&#34;,\&#34;start_line\&#34;:71}&#34;</pre></div><div class="msg tool"><div class="role">tool result &middot; edit_lines</div><pre>Replaced lines 71-72 of flow/scheduler.py.</pre></div><div class="msg assistant"><div class="role">assistant &middot; turn 8</div><details class="reasoning" open><summary>reasoning (1081 chars)</summary><pre>Wait, but `start` allows PENDING -&gt; READY and RETRYING -&gt; READY. If RETRYING is eligible, then next_batch may report it and start it. Good.
+
+But also `settle_unreachable` iterates over in_status(PENDING, READY) — should a RETRYING task be considered? It&#39;s upstream of nothing that matters... Actually settle_unreachable skips tasks whose deps settled but not satisfied. A RETRYING task is not settled. Not an issue.
+
+Also cascade_skip skips PENDING/READY downstream — fine.
+
+Now the fail() release.
+
+Also consider: in eligible, the RETRYING gate is `ready_at`. If ready_at missing, dispatch immediately — fine.
+
+Now let me double-check the `ready_at` should be cleared when starting so it doesn&#39;t linger. After start, status is RUNNING; ready_at lingering is harmless since eligibility ignores non-PENDING/READY/RETRYING. Leave as is.
+
+Now fix fail(): release pool.
+
+Also note: `start` calls `pool.acquire`, and `acquire` accumulates into `_held[task_id]`. If a task is retried without release, holdings accumulate. The docstring says release on every failure.
+
+Let me apply.</pre></details><div class="call">&rarr; edit_lines <span style="font-weight:400;color:#888">dXhD4QQsNpvCJZRN7KTzFuxQYOkSkJ9q</span></div><pre>&#34;{\&#34;end_line\&#34;:151,\&#34;new_text\&#34;:\&#34;        task = self.graph.get(task_id)\\n        self.pool.release(task_id)\\n        attempts = state.attempts.get(task_id, 0)\\n        if task.retry.should_retry(attempts):\&#34;,\&#34;path\&#34;:\&#34;flow/scheduler.py\&#34;,\&#34;start_line\&#34;:139}&#34;</pre></div><div class="msg tool"><div class="role">tool result &middot; edit_lines</div><pre>Replaced lines 139-151 of flow/scheduler.py (13 -&gt; 4 lines, -9). Later line numbers have shifted.</pre></div><div class="msg assistant"><div class="role">assistant &middot; turn 9</div><details class="reasoning" open><summary>reasoning (140 chars)</summary><pre>Oops, that replaced lines 139-151 with 4 lines? That seems wrong — I gave new_text of 4 lines replacing 13 lines. Let me re-read the file.</pre></details><div class="call">&rarr; read_file <span style="font-weight:400;color:#888">KZUPIHrBG4XazNDGG0dMeIM08fmdkWYD</span></div><pre>&#34;{\&#34;path\&#34;:\&#34;\&#34;,\&#34;end_line\&#34;:160,\&#34;start_line\&#34;:125}&#34;</pre></div><div class="msg tool err"><div class="role">tool result &middot; read_file</div><pre>Error: no path given</pre></div><div class="msg assistant"><div class="role">assistant &middot; turn 10</div><div class="call">&rarr; read_file <span style="font-weight:400;color:#888">0EEi0itshYUZCH1OART4eZV1YSTTF8Ft</span></div><pre>&#34;{\&#34;path\&#34;:\&#34;flow/scheduler.py\&#34;,\&#34;start_line\&#34;:112,\&#34;end_line\&#34;:150}&#34;</pre></div><div class="msg tool"><div class="role">tool result &middot; read_file</div><pre>flow/scheduler.py (169 lines total)
+112	        return chosen
+113	
+114	    # -- transitions -----------------------------------------------------
+115	
+116	    def start(self, task_id: str, state: st.RunState) -&gt; None:
+117	        task = self.graph.get(task_id)
+118	        if state.get(task_id) == st.PENDING:
+119	            state.set(task_id, st.READY)
+120	        elif state.get(task_id) == st.RETRYING:
+121	            state.set(task_id, st.READY)
+122	        self.pool.acquire(task_id, task.resources)
+123	        state.set(task_id, st.RUNNING)
+124	        state.record_attempt(task_id)
+125	        self.metrics.record(self.clock.now(), task_id, &#34;started&#34;)
+126	
+127	    def finish(self, task_id: str, state: st.RunState, result: object = None) -&gt; None:
+128	        self.pool.release(task_id)
+129	        state.succeed(task_id, result)
+130	        self.metrics.record(self.clock.now(), task_id, &#34;succeeded&#34;)
+131	
+132	    def fail(self, task_id: str, state: st.RunState) -&gt; str:
+133	        &#34;&#34;&#34;Record a failed attempt, retrying it if the policy still allows.
+134	
+135	        The pool is released on every failure, not only the last one: a task
+136	        that is going to be retried must not keep holding capacity while it
+137	        waits out its backoff.
+138	        &#34;&#34;&#34;
+139	        task = self.graph.get(task_id)
+140	        self.pool.release(task_id)
+141	        attempts = state.attempts.get(task_id, 0)
+142	        if task.retry.should_retry(attempts):
+143	    def cascade_skip(self, task_id: str, state: st.RunState) -&gt; List[str]:
+144	        &#34;&#34;&#34;Skip everything downstream of a task that will never succeed.&#34;&#34;&#34;
+145	        skipped: List[str] = []
+146	        for downstream in sorted(self.graph.descendants_of(task_id)):
+147	            if state.get(downstream) in (st.PENDING, st.READY):
+148	                state.set(downstream, st.SKIPPED)
+149	                self.metrics.record(self.clock.now(), downstream, &#34;skipped&#34;)
+150	                skipped.append(downstream)</pre></div><div class="msg assistant"><div class="role">assistant &middot; turn 11</div><details class="reasoning" open><summary>reasoning (88 chars)</summary><pre>My edit_lines with wrong line count truncated the rest. I need to restore lines 143-151.</pre></details><pre>The edit consumed too many lines. Let me restore the rest of `fail`:</pre><div class="call">&rarr; edit_lines <span style="font-weight:400;color:#888">7TR4AW7mhHkLQipGhKH1t5GsO6lSqo5X</span></div><pre>&#34;{\&#34;end_line\&#34;:143,\&#34;new_text\&#34;:\&#34;        if task.retry.should_retry(attempts):\\n            state.set(task_id, st.RETRYING)\\n            delay = task.retry.delay_for(attempts)\\n            state.ready_at[task_id] = self.clock.now() + delay\\n            self.metrics.record(self.clock.now(), task_id, \\\&#34;retrying\\\&#34;)\\n            return st.RETRYING\\n        state.set(task_id, st.FAILED)\\n        self.metrics.record(self.clock.now(), task_id, \\\&#34;failed\\\&#34;)\\n        self.cascade_skip(task_id, state)\\n        return st.FAILED\\n\\n    def cascade_skip\&#34;,\&#34;path\&#34;:\&#34;flow/scheduler.py\&#34;,\&#34;start_line\&#34;:142}&#34;</pre></div><div class="msg tool"><div class="role">tool result &middot; edit_lines</div><pre>Replaced lines 142-143 of flow/scheduler.py (2 -&gt; 12 lines, +10). Later line numbers have shifted.</pre></div><div class="msg assistant"><div class="role">assistant &middot; turn 12</div><div class="call">&rarr; read_file <span style="font-weight:400;color:#888">wnE221u2IwMcKi9qXdpAWbsWhpm6afUe</span></div><pre>&#34;{\&#34;path\&#34;:\&#34;flow/scheduler.py\&#34;,\&#34;start_line\&#34;:60,\&#34;end_line\&#34;:165}&#34;</pre></div><div class="msg tool"><div class="role">tool result &middot; read_file</div><pre>flow/scheduler.py (179 lines total)
+ 60	    def running_count(self, state: st.RunState) -&gt; int:
+ 61	        return len(state.in_status(st.RUNNING))
+ 62	
+ 63	    def eligible(self, state: st.RunState) -&gt; List[str]:
+ 64	        &#34;&#34;&#34;Every task that could be dispatched now, in dispatch order.&#34;&#34;&#34;
+ 65	        when = self.clock.now()
+ 66	        if not self.calendar.is_open(when):
+ 67	            return []
+ 68	
+ 69	        candidates: List[Task] = []
+ 70	        for task_id in self.graph.ids():
+ 71	            if state.get(task_id) not in (st.PENDING, st.READY, st.RETRYING):
+ 72	                continue
+ 73	            task = self.graph.get(task_id)
+ 74	            if not self.upstream_satisfied(task, state):
+ 75	                continue
+ 76	            if not self.condition_holds(task, state):
+ 77	                continue
+ 78	            earliest = state.ready_at.get(task_id)
+ 79	            if earliest is not None and when &lt; earliest:
+ 80	                continue
+ 81	            candidates.append(task)
+ 82	
+ 83	        candidates.sort(key=lambda t: t.sort_key())
+ 84	        return [t.task_id for t in candidates]
+ 85	
+ 86	    def next_batch(self, state: st.RunState) -&gt; List[str]:
+ 87	        &#34;&#34;&#34;The eligible tasks that also fit within resources and parallelism.
+ 88	
+ 89	        Resource checks are cumulative across the batch: two tasks that each
+ 90	        fit on their own must not both be admitted when together they exceed
+ 91	        the pool.
+ 92	        &#34;&#34;&#34;
+ 93	        chosen: List[str] = []
+ 94	        reserved: Dict[str, int] = {}
+ 95	        in_flight = self.running_count(state)
+ 96	
+ 97	        for task_id in self.eligible(state):
+ 98	            if self.max_parallel and in_flight + len(chosen) &gt;= self.max_parallel:
+ 99	                break
+100	            task = self.graph.get(task_id)
+101	            fits = True
+102	            for request in task.resources:
+103	                already = reserved.get(request.name, 0)
+104	                if self.pool.free(request.name) - already &lt; request.amount:
+105	                    fits = False
+106	                    break
+107	            if not fits:
+108	                continue
+109	            for request in task.resources:
+110	                reserved[request.name] = reserved.get(request.name, 0) + request.amount
+111	            chosen.append(task_id)
+112	        return chosen
+113	
+114	    # -- transitions -----------------------------------------------------
+115	
+116	    def start(self, task_id: str, state: st.RunState) -&gt; None:
+117	        task = self.graph.get(task_id)
+118	        if state.get(task_id) == st.PENDING:
+119	            state.set(task_id, st.READY)
+120	        elif state.get(task_id) == st.RETRYING:
+121	            state.set(task_id, st.READY)
+122	        self.pool.acquire(task_id, task.resources)
+123	        state.set(task_id, st.RUNNING)
+124	        state.record_attempt(task_id)
+125	        self.metrics.record(self.clock.now(), task_id, &#34;started&#34;)
+126	
+127	    def finish(self, task_id: str, state: st.RunState, result: object = None) -&gt; None:
+128	        self.pool.release(task_id)
+129	        state.succeed(task_id, result)
+130	        self.metrics.record(self.clock.now(), task_id, &#34;succeeded&#34;)
+131	
+132	    def fail(self, task_id: str, state: st.RunState) -&gt; str:
+133	        &#34;&#34;&#34;Record a failed attempt, retrying it if the policy still allows.
+134	
+135	        The pool is released on every failure, not only the last one: a task
+136	        that is going to be retried must not keep holding capacity while it
+137	        waits out its backoff.
+138	        &#34;&#34;&#34;
+139	        task = self.graph.get(task_id)
+140	        self.pool.release(task_id)
+141	        attempts = state.attempts.get(task_id, 0)
+142	        if task.retry.should_retry(attempts):
+143	            state.set(task_id, st.RETRYING)
+144	            delay = task.retry.delay_for(attempts)
+145	            state.ready_at[task_id] = self.clock.now() + delay
+146	            self.metrics.record(self.clock.now(), task_id, &#34;retrying&#34;)
+147	            return st.RETRYING
+148	        state.set(task_id, st.FAILED)
+149	        self.metrics.record(self.clock.now(), task_id, &#34;failed&#34;)
+150	        self.cascade_skip(task_id, state)
+151	        return st.FAILED
+152	
+153	    def cascade_skip
+154	        &#34;&#34;&#34;Skip everything downstream of a task that will never succeed.&#34;&#34;&#34;
+155	        skipped: List[str] = []
+156	        for downstream in sorted(self.graph.descendants_of(task_id)):
+157	            if state.get(downstream) in (st.PENDING, st.READY):
+158	                state.set(downstream, st.SKIPPED)
+159	                self.metrics.record(self.clock.now(), downstream, &#34;skipped&#34;)
+160	                skipped.append(downstream)
+161	        return skipped
+162	
+163	    def settle_unreachable(self, state: st.RunState) -&gt; List[str]:
+164	        &#34;&#34;&#34;Skip tasks whose dependencies are settled but not all successful.&#34;&#34;&#34;
+165	        skipped: List[str] = []</pre></div><div class="msg assistant"><div class="role">assistant &middot; turn 13</div><details class="reasoning" open><summary>reasoning (89 chars)</summary><pre>Line 153 needs fixing — my `def cascade_skip` replacement text truncated the signature.</pre></details><pre>Line 153 got mangled by my replacement text. Fixing:</pre><div class="call">&rarr; edit_lines <span style="font-weight:400;color:#888">jLA8P3vxws0eqiV99fKgVeFXOuy7ovEd</span></div><pre>&#34;{\&#34;end_line\&#34;:153,\&#34;new_text\&#34;:\&#34;    def cascade_skip(self, task_id: str, state: st.RunState) -\u003e List[str]:\&#34;,\&#34;path\&#34;:\&#34;flow/scheduler.py\&#34;,\&#34;start_line\&#34;:153}&#34;</pre></div><div class="msg tool"><div class="role">tool result &middot; edit_lines</div><pre>Replaced lines 153-153 of flow/scheduler.py.</pre></div><div class="msg assistant"><div class="role">assistant &middot; turn 14</div><pre>Now let me verify the full file is intact and lint it:</pre><div class="call">&rarr; read_file <span style="font-weight:400;color:#888">7zr7BZZBsxkVzeHc4gOKH8TOuUIscyIb</span></div><pre>&#34;{\&#34;path\&#34;:\&#34;flow/scheduler.py\&#34;,\&#34;start_line\&#34;:130,\&#34;end_line\&#34;:179}&#34;</pre><div class="call">&rarr; lint <span style="font-weight:400;color:#888">afG1HVEI857zXhxQ11C67jxp8gGELXzv</span></div><pre>&#34;{}&#34;</pre></div><div class="msg tool"><div class="role">tool result &middot; read_file</div><pre>flow/scheduler.py (179 lines total)
+130	        self.metrics.record(self.clock.now(), task_id, &#34;succeeded&#34;)
+131	
+132	    def fail(self, task_id: str, state: st.RunState) -&gt; str:
+133	        &#34;&#34;&#34;Record a failed attempt, retrying it if the policy still allows.
+134	
+135	        The pool is released on every failure, not only the last one: a task
+136	        that is going to be retried must not keep holding capacity while it
+137	        waits out its backoff.
+138	        &#34;&#34;&#34;
+139	        task = self.graph.get(task_id)
+140	        self.pool.release(task_id)
+141	        attempts = state.attempts.get(task_id, 0)
+142	        if task.retry.should_retry(attempts):
+143	            state.set(task_id, st.RETRYING)
+144	            delay = task.retry.delay_for(attempts)
+145	            state.ready_at[task_id] = self.clock.now() + delay
+146	            self.metrics.record(self.clock.now(), task_id, &#34;retrying&#34;)
+147	            return st.RETRYING
+148	        state.set(task_id, st.FAILED)
+149	        self.metrics.record(self.clock.now(), task_id, &#34;failed&#34;)
+150	        self.cascade_skip(task_id, state)
+151	        return st.FAILED
+152	
+153	    def cascade_skip(self, task_id: str, state: st.RunState) -&gt; List[str]:
+154	        &#34;&#34;&#34;Skip everything downstream of a task that will never succeed.&#34;&#34;&#34;
+155	        skipped: List[str] = []
+156	        for downstream in sorted(self.graph.descendants_of(task_id)):
+157	            if state.get(downstream) in (st.PENDING, st.READY):
+158	                state.set(downstream, st.SKIPPED)
+159	                self.metrics.record(self.clock.now(), downstream, &#34;skipped&#34;)
+160	                skipped.append(downstream)
+161	        return skipped
+162	
+163	    def settle_unreachable(self, state: st.RunState) -&gt; List[str]:
+164	        &#34;&#34;&#34;Skip tasks whose dependencies are settled but not all successful.&#34;&#34;&#34;
+165	        skipped: List[str] = []
+166	        for task_id in state.in_status(st.PENDING, st.READY):
+167	            task = self.graph.get(task_id)
+168	            if not self.upstream_settled(task, state):
+169	                continue
+170	            if not self.upstream_satisfied(task, state):
+171	                state.set(task_id, st.SKIPPED)
+172	                skipped.append(task_id)
+173	            elif not self.condition_holds(task, state):
+174	                state.set(task_id, st.SKIPPED)
+175	                skipped.append(task_id)
+176	        return skipped
+177	
+178	    def new_state(self) -&gt; st.RunState:
+179	        return st.RunState(self.graph.ids())</pre></div><div class="msg tool"><div class="role">tool result &middot; lint</div><pre>flow/resources.py:2:36: F401 [*] `typing.List` imported but unused
+flow/resources.py:2:51: F401 [*] `typing.Tuple` imported but unused
+flow/scheduler.py:2:32: F401 [*] `typing.Mapping` imported but unused
+flow/scheduler.py:2:51: F401 [*] `typing.Sequence` imported but unused
+flow/state.py:2:42: F401 [*] `typing.Optional` imported but unused
+Found 5 errors.
+[*] 5 fixable with the `--fix` option.</pre></div><div class="msg assistant"><div class="role">assistant &middot; turn 15</div><details class="reasoning" open><summary>reasoning (2356 chars)</summary><pre>The file is intact. The only lint errors are pre-existing unused imports — unrelated to my change, so I&#39;ll leave them (minimal change principle).
+
+Let me trace through the retry scenario once more to confirm correctness:
+
+1. `start(&#34;a&#34;, state)`: status PENDING → READY → RUNNING, attempts=1, pool acquires.
+2. `fail(&#34;a&#34;, state)`: pool released. attempts=1. `should_retry(1)` with max_attempts=3 → True. status RUNNING → RETRYING (allowed). ready_at = now + delay_for(1) = now + base_delay.
+3. Before delay elapses: `eligible` — status RETRYING now included, but `when &lt; earliest` → skipped. Correct, it waits.
+4. After advancing clock: `when &gt;= earliest` → candidate. `next_batch` → `start`: status RETRYING → READY (allowed) → RUNNING. attempts=2, pool acquires again. ✓
+5. Eventually `should_retry(3)` → False → FAILED.
+
+Verify the resource drain scenario: a pool of capacity 1, task &#34;a&#34; retries 3 times.
+- start a: acquire 1, free=0.
+- fail a: release → free=1. RETRYING.
+- advance, start a again: acquire → free=0.
+- ... each failure returns capacity, each retry re-acquires. No leak. ✓
+
+Also check `release` is safe to call twice — yes, `_held.pop(task_id, {})`. And in the terminal-failure path, release happens then status set to FAILED. Fine.
+
+One thing to double-check: is there a path where `fail` is called on a task that isn&#39;t RUNNING and holds nothing? release is a no-op then. Fine.
+
+Another consideration: should `eligible` include RETRYING but `settle_unreachable`/`cascade_skip` treat RETRYING? `settle_unreachable` only looks at PENDING/READY — a RETRYING task&#39;s own upstreams are already SUCCEEDED (it was running), so it wouldn&#39;t be skipped anyway. And cascade_skip skips only PENDING/READY downstream. A RETRYING downstream task won&#39;t be skipped — correct, since its upstream succeeded.
+
+Also `unfinished()` / `is_complete()`: RETRYING is not terminal, so the run correctly stays incomplete while a retry is pending. Good.
+
+Let me also double check the `metrics.py` and `calendar.py` briefly to make sure nothing else relates. Not necessary but let me quickly glance at calendar since eligible checks is_open.
+
+I&#39;m confident. Let me just quickly verify there&#39;s no other place that filters statuses and would stall retries — e.g. a run-loop helper. Let me grep for &#34;in_status&#34; and &#34;unfinished&#34;.</pre></details><pre>The file is intact; the remaining lint findings are pre-existing unused imports unrelated to this change. Let me confirm no other status filter would still stall a retry:</pre><div class="call">&rarr; search <span style="font-weight:400;color:#888">bNvNuKkkz3HYYGRVcK3ddLirYtV48tOs</span></div><pre>&#34;{\&#34;pattern\&#34;:\&#34;in_status|unfinished|is_complete|PENDING, st\\\\.READY\&#34;}&#34;</pre></div><div class="msg tool"><div class="role">tool result &middot; search</div><pre>flow/scheduler.py:61:return len(state.in_status(st.RUNNING))
+flow/scheduler.py:71:if state.get(task_id) not in (st.PENDING, st.READY, st.RETRYING):
+flow/scheduler.py:157:if state.get(downstream) in (st.PENDING, st.READY):
+flow/scheduler.py:166:for task_id in state.in_status(st.PENDING, st.READY):
+flow/state.py:65:def in_status(self, *wanted: str) -&gt; List[str]:
+flow/state.py:68:def unfinished(self) -&gt; List[str]:
+flow/state.py:71:def is_complete(self) -&gt; bool:</pre></div><div class="msg assistant"><div class="role">assistant &middot; turn 16</div><details class="reasoning" open><summary>reasoning (218 chars)</summary><pre>RETRYING is non-terminal, so `is_complete`/`unfinished` correctly treat it as work in progress. `cascade_skip` and `settle_unreachable` deliberately exclude RETRYING, which is correct.
+
+The fix is complete and minimal.</pre></details><pre>Both problems are fixed with two minimal changes to `flow/scheduler.py`:
+
+**1. Retry stall — `eligible()` never reconsidered a retrying task**
+
+The candidate filter only accepted `PENDING` and `READY`. Once `fail()` put a task in `RETRYING` with a `ready_at` backoff deadline, it was excluded from eligibility forever — so advancing the clock could never satisfy the `when &lt; earliest` check that was already passing. The run stalled exactly as reported.
+
+```python
+if state.get(task_id) not in (st.PENDING, st.READY, st.RETRYING):
+```
+
+This is the missing half of an already-complete path: `start()` already handles `RETRYING -&gt; READY`, and `ALLOWED` already permits `RETRYING: {READY, FAILED}`. Now a task becomes eligible again the moment `ready_at` is reached, and `start()`&#39;s existing branch picks it up from there.
+
+**2. Capacity leak — `fail()` never released the pool**
+
+`finish()` released the pool but `fail()` did not, despite its own docstring stating &#34;The pool is released on every failure, not only the last one&#34;. Since a retrying task holds its resources while waiting out its backoff, and `fail()` was the only exit from `RUNNING` on the failure path, every failed attempt permanently leaked capacity until the pool drained.
+
+```python
+task = self.graph.get(task_id)
+self.pool.release(task_id)
+attempts = state.attempts.get(task_id, 0)
+```
+
+The release is placed before both branches, so it applies uniformly to retried and terminal failures. `ResourcePool.release` uses `pop(task_id, {})`, which is idempotent, so this stays safe if a caller reports a failure for a task holding nothing.
+
+I left two adjacent status filters alone deliberately: `cascade_skip` and `settle_unreachable` intentionally exclude `RETRYING`, because a task awaiting retry can still succeed and should not be skipped or cascaded. `RETRYING` also remains correctly non-terminal in `TERMINAL`, so `is_complete()`/`unfinished()` still treat it as pending work.
+
+One caveat on verification: I could not run the test suite, so this rests on reading the state machine and confirming the code paths connect. The 5 lint warnings are pre-existing unused imports in `resources.py`, `scheduler.py`, and `state.py`, untouched by this change.</pre><div class="call">&rarr; finish <span style="font-weight:400;color:#888">eeMKbkxmRxrWgHiZDpQXdsVW1Pl0kqWw</span></div><pre>&#34;{\&#34;summary\&#34;:\&#34;Fixed two retry bugs in flow/scheduler.py. (1) eligible() only accepted PENDING/READY, so a task left in RETRYING was never reconsidered and the run stalled no matter how far the clock advanced; added st.RETRYING to the candidate filter, completing the existing RETRYING-\u003eREADY path in start(). (2) fail() never called pool.release(), leaking capacity on every failed attempt until the pool drained; added an idempotent release before both the retry and terminal-failure branches, matching the method&#39;s own docstring.\&#34;}&#34;</pre></div><div class="msg tool"><div class="role">tool result &middot; finish</div><pre>Task marked complete.</pre></div>
+</body>
+</html>

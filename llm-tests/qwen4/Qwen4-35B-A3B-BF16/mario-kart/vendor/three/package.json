@@ -1,0 +1,10 @@
+{
+  "name": "three",
+  "version": "0.170.0-turbo",
+  "description": "Vendored Three.js-compatible module (offline). API subset per CONTRACT.md §2.",
+  "type": "module",
+  "main": "three.module.js",
+  "exports": {
+    ".": "./three.module.js"
+  }
+}
