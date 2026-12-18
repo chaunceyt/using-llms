@@ -1,0 +1,7 @@
+{
+  "name": "debate-remote-work",
+  "kind": "debate",
+  "objective": "Weigh whether remote work should be the default arrangement for knowledge-work roles, on productivity, oversight, and equity grounds.",
+  "affirmative": "Remote work should be the default arrangement for knowledge-work roles.",
+  "rounds": 3
+}

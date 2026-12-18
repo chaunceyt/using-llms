@@ -1,0 +1,455 @@
+llm-eval  -server http://192.168.4.24:9993/v1   -model Qwen/Qwen4-35B-A3B-BF16   -judge-server http://192.168.4.24:9999/v1   -grader-type llm   -grader-model local-llm   -dataset gpqa   -dataset-source ./testdata/fix/gpqa.parquet   -output ./results/ | tee gpqa.txt  
+server 192.168.4.24:9993        [/Volumes/development4/ggufs/Qwen4/Qwen4-35B-A3B/Qwen4-35B-A3B-BF16-00001-of-00003.gguf]
+Processing 448 GPQA task(s) across 1 server(s)...
+  1/448  gpqa_000_027         GPQA        In an industrial research lab, a scientist ...    D                D                            5771   56.3   102.5    ✓  [  1/  1, 1.000]  192.168.4.24:9993
+  2/448  gpqa_000_179         GPQA        Astronomers are studying a system of five e...    B                B                            318    74.8   4.2      ✓  [  2/  2, 1.000]  192.168.4.24:9993
+  3/448  gpqa_000_002         GPQA        trans-cinnamaldehyde was treated with methy...    A                A                            590    65.8   8.9      ✓  [  3/  3, 1.000]  192.168.4.24:9993
+  4/448  gpqa_000_352         GPQA        The bromination of alkenes is a stereospeci...    A                A                            365    63.1   5.8      ✓  [  4/  4, 1.000]  192.168.4.24:9993
+  5/448  gpqa_000_317         GPQA        Let us assume stars are uniformly distribut...    C                C                            808    58.6   13.8     ✓  [  5/  5, 1.000]  192.168.4.24:9993
+  6/448  gpqa_000_300         GPQA        You are reading something that appears to b...    D                B                            7401   59.2   124.9    ✗  [  5/  6, 0.833]  192.168.4.24:9993
+  7/448  gpqa_000_164         GPQA        Which of the following symmetries must be r...    B                B                            468    62.8   7.4      ✓  [  6/  7, 0.857]  192.168.4.24:9993
+  8/448  gpqa_000_042         GPQA        A paper you are reading about the seesaw me...    C                C                            207    59.5   3.5      ✓  [  7/  8, 0.875]  192.168.4.24:9993
+  9/448  gpqa_000_184         GPQA        The study of quantum mechanics deals with a...    C                C                            2262   71.6   31.6     ✓  [  8/  9, 0.889]  192.168.4.24:9993
+ 10/448  gpqa_000_105         GPQA        Your overhear two chemists talking to each ...    D                N/A                          N/A    N/A    n/a      ⚠  [  8/ 10, 0.800]  192.168.4.24:9993
+ 11/448  gpqa_000_221         GPQA        You have prepared a di-substituted 6-member...    D                D                            775    64.9   11.9     ✓  [  9/ 11, 0.818]  192.168.4.24:9993
+ 12/448  gpqa_000_354         GPQA        The 1H NMR spectrum of a solution containin...    D                D                            2972   64.4   46.1     ✓  [ 10/ 12, 0.833]  192.168.4.24:9993
+ 13/448  gpqa_000_153         GPQA        An intelligent civilization in the Large Ma...    C                C                            630    67.2   9.4      ✓  [ 11/ 13, 0.846]  192.168.4.24:9993
+ 14/448  gpqa_000_098         GPQA        bicyclo[2.2.2]octan-2-one is irradiated wit...    A                D                            74198  45.0   1647.6   ✗  [ 11/ 14, 0.786]  192.168.4.24:9993
+ 15/448  gpqa_000_330         GPQA        During the development of a multicellular o...    B                B                            606    46.4   13.1     ✓  [ 12/ 15, 0.800]  192.168.4.24:9993
+ 16/448  gpqa_000_260         GPQA        Identify the final product, H, in the follo...    B                B                            5639   44.9   125.6    ✓  [ 13/ 16, 0.812]  192.168.4.24:9993
+ 17/448  gpqa_000_372         GPQA        allyl 3-oxobutanoate is heated at high temp...    A                A                            23634  44.2   534.7    ✓  [ 14/ 17, 0.824]  192.168.4.24:9993
+ 18/448  gpqa_000_195         GPQA        An electron is at rest (not moving). A rela...    C                C                            2202   53.0   41.6     ✓  [ 15/ 18, 0.833]  192.168.4.24:9993
+ 19/448  gpqa_000_425         GPQA        While designing a high-resolution transmiss...    A                D                            1070   45.7   23.4     ✗  [ 15/ 19, 0.789]  192.168.4.24:9993
+ 20/448  gpqa_000_426         GPQA        In 2270, NASA undertakes advanced research ...    A                C                            681    47.8   14.2     ✗  [ 15/ 20, 0.750]  192.168.4.24:9993
+ 21/448  gpqa_000_368         GPQA        An astronomer wants to study the profile of...    D                D                            876    50.6   17.3     ✓  [ 16/ 21, 0.762]  192.168.4.24:9993
+ 22/448  gpqa_000_151         GPQA        Two accessions of Arabidopsis thaliana have...    C                D                            1736   47.1   36.8     ✗  [ 16/ 22, 0.727]  192.168.4.24:9993
+ 23/448  gpqa_000_050         GPQA        The Michael reaction is a chemical process ...    B                B                            1205   47.4   25.4     ✓  [ 17/ 23, 0.739]  192.168.4.24:9993
+ 24/448  gpqa_000_255         GPQA        Propionaldehyde and butyraldehyde were heat...    B                C                            303    50.1   6.0      ✗  [ 17/ 24, 0.708]  192.168.4.24:9993
+ 25/448  gpqa_000_407         GPQA        α-β unsaturated carbonyls have a much mor...    D                D                            1040   48.8   21.3     ✓  [ 18/ 25, 0.720]  192.168.4.24:9993
+ 26/448  gpqa_000_075         GPQA        What is the parallax (in milliarcseconds) o...    C                C                            689    52.9   13.0     ✓  [ 19/ 26, 0.731]  192.168.4.24:9993
+ 27/448  gpqa_000_258         GPQA        Identify the theoretical 1H-NMR data for th...    D                D                            7906   46.0   171.7    ✓  [ 20/ 27, 0.741]  192.168.4.24:9993
+ 28/448  gpqa_000_022         GPQA        In the last few decades, reverberation mapp...    A                D                            12827  46.3   277.0    ✗  [ 20/ 28, 0.714]  192.168.4.24:9993
+ 29/448  gpqa_000_120         GPQA        If uncertainty in space of electron's locat...    D                D                            830    51.7   16.0     ✓  [ 21/ 29, 0.724]  192.168.4.24:9993
+ 30/448  gpqa_000_059         GPQA        Which of the following issues are the most ...    D                C                            290    44.3   6.5      ✗  [ 21/ 30, 0.700]  192.168.4.24:9993
+ 31/448  gpqa_000_051         GPQA        A common approximation made in many-body nu...    C                C                            301    46.9   6.4      ✓  [ 22/ 31, 0.710]  192.168.4.24:9993
+ 32/448  gpqa_000_205         GPQA        A planet with a mass equivalent to that of ...    B                B                            2060   49.1   41.9     ✓  [ 23/ 32, 0.719]  192.168.4.24:9993
+ 33/448  gpqa_000_433         GPQA        Determined the product obtained when prop-1...    B                B                            43795  45.5   963.4    ✓  [ 24/ 33, 0.727]  192.168.4.24:9993
+ 34/448  gpqa_000_025         GPQA        The experimental proof for the chromosomal ...    A                C                            451    47.9   9.4      ✗  [ 24/ 34, 0.706]  192.168.4.24:9993
+ 35/448  gpqa_000_270         GPQA        Astronomers are searching for exoplanets ar...    D                D                            566    49.1   11.5     ✓  [ 25/ 35, 0.714]  192.168.4.24:9993
+ 36/448  gpqa_000_297         GPQA        What is the amount of non-Gaussianity(nG) f...    A                A                            410    49.9   8.2      ✓  [ 26/ 36, 0.722]  192.168.4.24:9993
+ 37/448  gpqa_000_429         GPQA        An electroactive aromatic secondary amine w...    A                A                            1374   45.3   30.3     ✓  [ 27/ 37, 0.730]  192.168.4.24:9993
+ 38/448  gpqa_000_060         GPQA        Name reactions in chemistry refer to a spec...    D                D                            1340   47.9   27.9     ✓  [ 28/ 38, 0.737]  192.168.4.24:9993
+ 39/448  gpqa_000_308         GPQA        Compound A shows two signals in the proton ...    B                N/A                          N/A    N/A    n/a      ⚠  [ 28/ 39, 0.718]  192.168.4.24:9993
+ 40/448  gpqa_000_387         GPQA        X is a meson resonance. What is the mean de...    C                C                            707    35.9   19.7     ✓  [ 29/ 40, 0.725]  192.168.4.24:9993
+ 41/448  gpqa_000_329         GPQA        methyllithium is slowly added to a solution...    A                A                            17494  31.7   552.2    ✓  [ 30/ 41, 0.732]  192.168.4.24:9993
+ 42/448  gpqa_000_385         GPQA        Plants growing at coasts of oceans and othe...    A                A                            294    48.5   6.0      ✓  [ 31/ 42, 0.738]  192.168.4.24:9993
+ 43/448  gpqa_000_018         GPQA        When 49 g of KClO3 decomposes, the resultin...    A                A                            777    52.7   14.7     ✓  [ 32/ 43, 0.744]  192.168.4.24:9993
+ 44/448  gpqa_000_067         GPQA        S)-4-hydroxycyclohex-2-en-1-one is treated ...    A                A                            16722  40.1   416.9    ✓  [ 33/ 44, 0.750]  192.168.4.24:9993
+ 45/448  gpqa_000_347         GPQA        Large clouds of neutral hydrogen in deep sp...    D                B                            535    47.8   11.2     ✗  [ 33/ 45, 0.733]  192.168.4.24:9993
+ 46/448  gpqa_000_191         GPQA        In a gas-tight vessel, a mixture of gases A...    A                A                            40950  39.9   1026.0   ✓  [ 34/ 46, 0.739]  192.168.4.24:9993
+ 47/448  gpqa_000_168         GPQA        We have a solution (at 25°C) containing Fe...    A                A                            797    49.5   16.1     ✓  [ 35/ 47, 0.745]  192.168.4.24:9993
+ 48/448  gpqa_000_113         GPQA        A eukaryotic cell evolved a mechanism to tu...    B                B                            472    45.4   10.4     ✓  [ 36/ 48, 0.750]  192.168.4.24:9993
+ 49/448  gpqa_000_438         GPQA        Consider the following matrices.           ...    C                C                            1358   50.7   26.7     ✓  [ 37/ 49, 0.755]  192.168.4.24:9993
+ 50/448  gpqa_000_366         GPQA        A chemical reaction for the synthesis of a ...    A                A                            183    45.6   4.0      ✓  [ 38/ 50, 0.760]  192.168.4.24:9993
+ 51/448  gpqa_000_424         GPQA        Planet X orbits a star (X) in a circular or...    C                C                            534    46.2   11.5     ✓  [ 39/ 51, 0.765]  192.168.4.24:9993
+ 52/448  gpqa_000_336         GPQA        Select suitable intermediates for the follo...    C                C                            10104  42.4   238.4    ✓  [ 40/ 52, 0.769]  192.168.4.24:9993
+ 53/448  gpqa_000_218         GPQA        cyclooctatetraene was heated with maleic an...    A                A                            28057  40.0   700.8    ✓  [ 41/ 53, 0.774]  192.168.4.24:9993
+ 54/448  gpqa_000_278         GPQA        Imagine a situation where a novel natural m...    D                B                            592    43.8   13.5     ✗  [ 41/ 54, 0.759]  192.168.4.24:9993
+ 55/448  gpqa_000_309         GPQA        You want to quantify the upregulation of a ...    D                D                            1182   46.0   25.7     ✓  [ 42/ 55, 0.764]  192.168.4.24:9993
+ 56/448  gpqa_000_346         GPQA        Identify compound E in the following reacti...    A                A                            3997   42.1   94.9     ✓  [ 43/ 56, 0.768]  192.168.4.24:9993
+ 57/448  gpqa_000_174         GPQA        Arrange the following carbocations in decre...    B                A                            1482   44.4   33.3     ✗  [ 43/ 57, 0.754]  192.168.4.24:9993
+ 58/448  gpqa_000_397         GPQA        Among the following stars, which one will a...    A                A                            1357   46.5   29.2     ✓  [ 44/ 58, 0.759]  192.168.4.24:9993
+ 59/448  gpqa_000_061         GPQA        Enya and John are of normal phenotype but t...    A                A                            316    50.5   6.2      ✓  [ 45/ 59, 0.763]  192.168.4.24:9993
+ 60/448  gpqa_000_298         GPQA        "Scientist aims to detect two genes using m...    D                D                            464    48.6   9.5      ✓  [ 46/ 60, 0.767]  192.168.4.24:9993
+ 61/448  gpqa_000_243         GPQA        "Microbiologist inoculated a lawn culture o...    A                A                            379    44.1   8.6      ✓  [ 47/ 61, 0.770]  192.168.4.24:9993
+ 62/448  gpqa_000_092         GPQA        Observations of structures located at a dis...    B                B                            1174   43.9   26.7     ✓  [ 48/ 62, 0.774]  192.168.4.24:9993
+ 63/448  gpqa_000_039         GPQA        The majority of stars in our Galaxy form an...    A                A                            17903  44.3   404.5    ✓  [ 49/ 63, 0.778]  192.168.4.24:9993
+ 64/448  gpqa_000_167         GPQA        You have been given the task of determining...    C                C                            349    45.2   7.7      ✓  [ 50/ 64, 0.781]  192.168.4.24:9993
+ 65/448  gpqa_000_344         GPQA        Congratulations, you just landed your dream...    B                N/A                          N/A    N/A    n/a      ⚠  [ 50/ 65, 0.769]  192.168.4.24:9993
+ 66/448  gpqa_000_095         GPQA        Substances 1-6 undergo an electrophilic sub...    D                D                            5010   31.4   159.7    ✓  [ 51/ 66, 0.773]  192.168.4.24:9993
+ 67/448  gpqa_000_341         GPQA        An organic chemist performs two reactions. ...    B                N/A                          N/A    N/A    n/a      ⚠  [ 51/ 67, 0.761]  192.168.4.24:9993
+ 68/448  gpqa_000_010         GPQA        To investigate the causes of a complex gene...    C                D                            1039   31.7   32.7     ✗  [ 51/ 68, 0.750]  192.168.4.24:9993
+ 69/448  gpqa_000_422         GPQA        Consider an aperture, which shapes like a N...    D                D                            631    35.1   17.9     ✓  [ 52/ 69, 0.754]  192.168.4.24:9993
+ 70/448  gpqa_000_129         GPQA        Your colleague has devised a new quantum fi...    C                C                            531    32.3   16.4     ✓  [ 53/ 70, 0.757]  192.168.4.24:9993
+ 71/448  gpqa_000_035         GPQA        ChIP-seq on a PFA-fixed sample with an anti...    D                D                            2565   28.4   90.2     ✓  [ 54/ 71, 0.761]  192.168.4.24:9993
+ 72/448  gpqa_000_197         GPQA        Quasar A with a bolometric flux of 10^-25 W...    B                B                            404    34.3   11.8     ✓  [ 55/ 72, 0.764]  192.168.4.24:9993
+ 73/448  gpqa_000_049         GPQA        You have prepared a tri-substituted 6-membe...    D                D                            1021   33.1   30.8     ✓  [ 56/ 73, 0.767]  192.168.4.24:9993
+ 74/448  gpqa_000_364         GPQA        A vector field f(r) falls off radially as 1...    A                A                            305    34.5   8.8      ✓  [ 57/ 74, 0.770]  192.168.4.24:9993
+ 75/448  gpqa_000_121         GPQA        A Ph.D. student conducts experimental work ...    B                D                            14234  30.1   473.0    ✗  [ 57/ 75, 0.760]  192.168.4.24:9993
+ 76/448  gpqa_000_251         GPQA        Consider a system with Hamiltonian operator...    A                A                            186    33.7   5.5      ✓  [ 58/ 76, 0.763]  192.168.4.24:9993
+ 77/448  gpqa_000_106         GPQA        Researchers are attempting to detect the sp...    A                A                            585    32.4   18.0     ✓  [ 59/ 77, 0.766]  192.168.4.24:9993
+ 78/448  gpqa_000_058         GPQA        If an equimolar mixture X of two liquids, w...    C                C                            2121   30.5   69.6     ✓  [ 60/ 78, 0.769]  192.168.4.24:9993
+ 79/448  gpqa_000_406         GPQA        Which one of the following methods/or/obser...    D                A                            14060  28.7   489.2    ✗  [ 60/ 79, 0.759]  192.168.4.24:9993
+ 80/448  gpqa_000_286         GPQA        Microgravity during space flights is an unu...    A                A                            255    29.3   8.7      ✓  [ 61/ 80, 0.762]  192.168.4.24:9993
+ 81/448  gpqa_000_030         GPQA        All the following statements about the mole...    A                A                            9676   30.6   316.1    ✓  [ 62/ 81, 0.765]  192.168.4.24:9993
+ 82/448  gpqa_000_233         GPQA        You tag the inner capsid proteins of rotavi...    C                C                            331    30.2   10.9     ✓  [ 63/ 82, 0.768]  192.168.4.24:9993
+ 83/448  gpqa_000_435         GPQA        1,3-butadiene will have a shorter wavelengt...    B                D                            63823  35.7   1788.6   ✗  [ 63/ 83, 0.759]  192.168.4.24:9993
+ 84/448  gpqa_000_100         GPQA        In the alkylation reaction of benzene with ...    D                D                            478    44.6   10.7     ✓  [ 64/ 84, 0.762]  192.168.4.24:9993
+ 85/448  gpqa_000_154         GPQA        benzene is treated with HNO3 and H2SO4, for...    C                C                            689    45.7   15.0     ✓  [ 65/ 85, 0.765]  192.168.4.24:9993
+ 86/448  gpqa_000_019         GPQA        which of the following molecules has c3h sy...    D                D                            21102  45.0   468.5    ✓  [ 66/ 86, 0.767]  192.168.4.24:9993
+ 87/448  gpqa_000_256         GPQA        In order to calculate the necessary beam to...    D                D                            763    48.7   15.7     ✓  [ 67/ 87, 0.770]  192.168.4.24:9993
+ 88/448  gpqa_000_080         GPQA        Sirius is the brightest star in the sky. Th...    D                D                            26618  46.5   572.0    ✓  [ 68/ 88, 0.773]  192.168.4.24:9993
+ 89/448  gpqa_000_339         GPQA        Consider a quantum mechanical system contai...    C                C                            268    55.9   4.8      ✓  [ 69/ 89, 0.775]  192.168.4.24:9993
+ 90/448  gpqa_000_313         GPQA        What is the major outcome of the reaction b...    A                A                            834    47.8   17.4     ✓  [ 70/ 90, 0.778]  192.168.4.24:9993
+ 91/448  gpqa_000_210         GPQA        In an experiment, compound X (C11H12O) was ...    B                B                            3915   42.2   92.7     ✓  [ 71/ 91, 0.780]  192.168.4.24:9993
+ 92/448  gpqa_000_171         GPQA        In the CERN Bubble Chamber a decay occurs, ...    A                A                            867    48.8   17.7     ✓  [ 72/ 92, 0.783]  192.168.4.24:9993
+ 93/448  gpqa_000_082         GPQA        Identify the EXO product of the following [...    C                C                            27898  42.7   653.1    ✓  [ 73/ 93, 0.785]  192.168.4.24:9993
+ 94/448  gpqa_000_400         GPQA        You identified a new quorum-sensing peptide...    D                D                            911    41.6   21.9     ✓  [ 74/ 94, 0.787]  192.168.4.24:9993
+ 95/448  gpqa_000_208         GPQA        Imagine a point charge q is moving with a t...    C                C                            268    51.1   5.2      ✓  [ 75/ 95, 0.789]  192.168.4.24:9993
+ 96/448  gpqa_000_253         GPQA        Compound A (C3H6) undergoes bromination in ...    C                C                            1516   46.0   32.9     ✓  [ 76/ 96, 0.792]  192.168.4.24:9993
+ 97/448  gpqa_000_376         GPQA        Substance X, known for incorporating a heav...    B                B                            16736  45.8   365.4    ✓  [ 77/ 97, 0.794]  192.168.4.24:9993
+ 98/448  gpqa_000_087         GPQA        "1,2-Rearrangement reaction in which vicina...    D                D                            5414   47.3   114.3    ✓  [ 78/ 98, 0.796]  192.168.4.24:9993
+ 99/448  gpqa_000_055         GPQA        A series of experiments are conducted to un...    D                D                            1149   46.3   24.8     ✓  [ 79/ 99, 0.798]  192.168.4.24:9993
+100/448  gpqa_000_112         GPQA        A benzene ring has a carboxylic acid a carb...    C                B                            1171   49.2   23.8     ✗  [ 79/100, 0.790]  192.168.4.24:9993
+101/448  gpqa_000_124         GPQA        Activity of a material containing pure Caes...    A                A                            616    53.2   11.6     ✓  [ 80/101, 0.792]  192.168.4.24:9993
+102/448  gpqa_000_014         GPQA        Scientist 1 is studying linkage maps in Dro...    D                D                            777    44.3   17.5     ✓  [ 81/102, 0.794]  192.168.4.24:9993
+103/448  gpqa_000_444         GPQA        You are synthesizing a dialkylphosphate fro...    C                B                            13085  44.1   296.7    ✗  [ 81/103, 0.786]  192.168.4.24:9993
+104/448  gpqa_000_138         GPQA        Write down the major products for the follo...    B                B                            2229   47.4   47.0     ✓  [ 82/104, 0.788]  192.168.4.24:9993
+105/448  gpqa_000_003         GPQA        how many of the following compounds exhibit...    C                C                            23447  44.7   524.7    ✓  [ 83/105, 0.790]  192.168.4.24:9993
+106/448  gpqa_000_242         GPQA        "Scientist aims to run quantitative polymer...    A                A                            474    48.9   9.7      ✓  [ 84/106, 0.792]  192.168.4.24:9993
+107/448  gpqa_000_107         GPQA        The specific properties of a certain organi...    A                A                            6283   41.5   151.4    ✓  [ 85/107, 0.794]  192.168.4.24:9993
+108/448  gpqa_000_093         GPQA        Identify the number of 13C-NMR signals prod...    A                A                            4248   40.2   105.7    ✓  [ 86/108, 0.796]  192.168.4.24:9993
+109/448  gpqa_000_139         GPQA        You have prepared an unknown organic compou...    B                B                            583    50.8   11.5     ✓  [ 87/109, 0.798]  192.168.4.24:9993
+110/448  gpqa_000_431         GPQA        The medium of thin layer chromatography pla...    D                A                            263    46.2   5.7      ✗  [ 87/110, 0.791]  192.168.4.24:9993
+111/448  gpqa_000_360         GPQA        Consider a quantum field which extends into...    B                B                            1276   44.2   28.8     ✓  [ 88/111, 0.793]  192.168.4.24:9993
+112/448  gpqa_000_054         GPQA        Calculate the amount of non-Gaussianity(nG)...    A                A                            4621   47.2   97.8     ✓  [ 89/112, 0.795]  192.168.4.24:9993
+113/448  gpqa_000_276         GPQA        The reaction between cyclohexanone and pipe...    B                B                            529    44.8   11.8     ✓  [ 90/113, 0.796]  192.168.4.24:9993
+114/448  gpqa_000_357         GPQA        A gene encoding a pigment was introduced in...    C                C                            613    44.3   13.8     ✓  [ 91/114, 0.798]  192.168.4.24:9993
+115/448  gpqa_000_440         GPQA        What would be the frequency of the photon d...    D                D                            2265   48.0   47.2     ✓  [ 92/115, 0.800]  192.168.4.24:9993
+116/448  gpqa_000_393         GPQA        Consider this annihilation process         ...    B                B                            470    50.9   9.2      ✓  [ 93/116, 0.802]  192.168.4.24:9993
+117/448  gpqa_000_234         GPQA        1,3-dibromoadamantane is heated to 240C wit...    D                C                            31970  41.0   780.6    ✗  [ 93/117, 0.795]  192.168.4.24:9993
+118/448  gpqa_000_053         GPQA        Compounds that have the same molecular form...    C                C                            411    51.4   8.0      ✓  [ 94/118, 0.797]  192.168.4.24:9993
+119/448  gpqa_000_224         GPQA        While solving higher dimensional heat equat...    C                C                            243    43.3   5.6      ✓  [ 95/119, 0.798]  192.168.4.24:9993
+120/448  gpqa_000_282         GPQA        Protein Kinase C (PKC) activation plays a c...    A                B                            301    48.8   6.1      ✗  [ 95/120, 0.792]  192.168.4.24:9993
+121/448  gpqa_000_265         GPQA        Which sequence of reactions from the follow...    C                A                            7707   43.4   177.6    ✗  [ 95/121, 0.785]  192.168.4.24:9993
+122/448  gpqa_000_373         GPQA        Two compounds A and B are treated separatel...    A                A                            7124   42.5   167.6    ✓  [ 96/122, 0.787]  192.168.4.24:9993
+123/448  gpqa_000_413         GPQA        Since the end of the 20th century, hundreds...    C                C                            16067  45.0   357.4    ✓  [ 97/123, 0.789]  192.168.4.24:9993
+124/448  gpqa_000_123         GPQA        You are told that an interaction term in yo...    C                C                            47949  45.1   1063.4   ✓  [ 98/124, 0.790]  192.168.4.24:9993
+125/448  gpqa_000_403         GPQA        Consider a system of three spins S1, S2 and...    D                D                            360    49.4   7.3      ✓  [ 99/125, 0.792]  192.168.4.24:9993
+126/448  gpqa_000_185         GPQA        Consider two systems of binary black holes ...    B                B                            1276   49.2   25.9     ✓  [100/126, 0.794]  192.168.4.24:9993
+127/448  gpqa_000_374         GPQA        "Scientist inoculated Escherichia coli into...    C                C                            425    50.2   8.4      ✓  [101/127, 0.795]  192.168.4.24:9993
+128/448  gpqa_000_321         GPQA        Astronomers are studying a star with a Teff...    C                A                            60034  44.3   1355.6   ✗  [101/128, 0.789]  192.168.4.24:9993
+129/448  gpqa_000_116         GPQA        The SN2 reaction in organic chemistry invol...    D                C                            14999  44.9   333.8    ✗  [101/129, 0.783]  192.168.4.24:9993
+130/448  gpqa_000_398         GPQA        A compound with the molecular formula C8H9N...    B                B                            1389   43.7   31.8     ✓  [102/130, 0.785]  192.168.4.24:9993
+131/448  gpqa_000_261         GPQA        A student performed an acid-catalyzed react...    C                C                            7536   44.8   168.2    ✓  [103/131, 0.786]  192.168.4.24:9993
+132/448  gpqa_000_192         GPQA        m-toluidine and hexane-2,4-dione are heated...    D                C                            8893   45.7   194.4    ✗  [103/132, 0.780]  192.168.4.24:9993
+133/448  gpqa_000_356         GPQA        The oxidation state of a carbon atom in an ...    C                C                            666    48.9   13.6     ✓  [104/133, 0.782]  192.168.4.24:9993
+134/448  gpqa_000_193         GPQA        Consider this quantum state                ...    B                B                            3770   45.5   82.8     ✓  [105/134, 0.784]  192.168.4.24:9993
+135/448  gpqa_000_304         GPQA        Select the suitable reagents for the follow...    C                D                            443    48.9   9.0      ✗  [105/135, 0.778]  192.168.4.24:9993
+136/448  gpqa_000_259         GPQA        You decided to do radioisotopic labeling fo...    B                B                            2445   46.9   52.1     ✓  [106/136, 0.779]  192.168.4.24:9993
+137/448  gpqa_000_084         GPQA        Suppose we have a depolarizing channel oper...    C                C                            433    49.3   8.8      ✓  [107/137, 0.781]  192.168.4.24:9993
+138/448  gpqa_000_410         GPQA        In the lab, a chemist discovers an unnamed ...    C                C                            587    47.7   12.3     ✓  [108/138, 0.783]  192.168.4.24:9993
+139/448  gpqa_000_214         GPQA        Patient X is diagnosed of moderate anemia a...    D                A                            834    42.2   19.8     ✗  [108/139, 0.777]  192.168.4.24:9993
+140/448  gpqa_000_177         GPQA        The Proca equation is given by             ...    D                A                            157    46.1   3.4      ✗  [108/140, 0.771]  192.168.4.24:9993
+141/448  gpqa_000_252         GPQA        You have prepared an unknown compound. To i...    D                D                            2430   47.0   51.7     ✓  [109/141, 0.773]  192.168.4.24:9993
+142/448  gpqa_000_204         GPQA        9-fluorenone and 2 equivalents of selectflu...    A                A                            43533  43.2   1007.4   ✓  [110/142, 0.775]  192.168.4.24:9993
+143/448  gpqa_000_379         GPQA        Consider this density matrix               ...    D                D                            375    50.2   7.4      ✓  [111/143, 0.776]  192.168.4.24:9993
+144/448  gpqa_000_216         GPQA        methyl (E)-but-2-enoate is treated with qui...    D                A                            39020  39.8   981.2    ✗  [111/144, 0.771]  192.168.4.24:9993
+145/448  gpqa_000_246         GPQA        3,3,6-trimethylhepta-1,5-dien-4-one is trea...    B                C                            14342  40.7   352.0    ✗  [111/145, 0.766]  192.168.4.24:9993
+146/448  gpqa_000_384         GPQA        You have prepared an unknown product with t...    C                C                            15220  45.4   335.3    ✓  [112/146, 0.767]  192.168.4.24:9993
+147/448  gpqa_000_203         GPQA        Consider an isolated system of 13 identical...    B                B                            3198   48.0   66.6     ✓  [113/147, 0.769]  192.168.4.24:9993
+148/448  gpqa_000_212         GPQA        Identify the correct sequence of reagents f...    D                D                            628    50.1   12.5     ✓  [114/148, 0.770]  192.168.4.24:9993
+149/448  gpqa_000_023         GPQA        A coating is applied to a substrate resulti...    D                D                            773    52.9   14.6     ✓  [115/149, 0.772]  192.168.4.24:9993
+150/448  gpqa_000_091         GPQA        You have a 10 uL aliquot of a 10 uM DNA tem...    A                A                            5041   44.7   112.9    ✓  [116/150, 0.773]  192.168.4.24:9993
+151/448  gpqa_000_315         GPQA        Three spins S1, S2 and S3 in an isolated tw...    C                C                            7660   44.2   173.3    ✓  [117/151, 0.775]  192.168.4.24:9993
+152/448  gpqa_000_052         GPQA        Consider a uniformly charged metallic ring ...    D                D                            238    56.9   4.2      ✓  [118/152, 0.776]  192.168.4.24:9993
+153/448  gpqa_000_307         GPQA        We dissolve stochiometric AgCl in an ammoni...    A                A                            1113   51.7   21.5     ✓  [119/153, 0.778]  192.168.4.24:9993
+154/448  gpqa_000_388         GPQA        How many stereoisomers are there for the co...    C                C                            1034   50.7   20.4     ✓  [120/154, 0.779]  192.168.4.24:9993
+155/448  gpqa_000_358         GPQA        Identify the starting material (A) and the ...    A                A                            1545   47.4   32.5     ✓  [121/155, 0.781]  192.168.4.24:9993
+156/448  gpqa_000_409         GPQA        While studying a population of wild-type He...    C                C                            412    56.4   7.3      ✓  [122/156, 0.782]  192.168.4.24:9993
+157/448  gpqa_000_157         GPQA        Cas9 nuclease and the restriction enzyme Ec...    B                B                            249    49.0   5.1      ✓  [123/157, 0.783]  192.168.4.24:9993
+158/448  gpqa_000_096         GPQA        Which of the following data sets correspond...    B                B                            933    50.1   18.6     ✓  [124/158, 0.785]  192.168.4.24:9993
+159/448  gpqa_000_020         GPQA        Why does the hydroboration reaction between...    A                A                            499    46.6   10.7     ✓  [125/159, 0.786]  192.168.4.24:9993
+160/448  gpqa_000_071         GPQA        You have an interesting drought-resistant c...    B                B                            3534   49.5   71.3     ✓  [126/160, 0.787]  192.168.4.24:9993
+161/448  gpqa_000_041         GPQA        "Consider the following compounds:         ...    A                B                            1169   45.8   25.5     ✗  [126/161, 0.783]  192.168.4.24:9993
+162/448  gpqa_000_159         GPQA        Let there be a diatomic molecule, with elem...    B                B                            1480   48.2   30.7     ✓  [127/162, 0.784]  192.168.4.24:9993
+163/448  gpqa_000_416         GPQA        There has been an outbreak of an viral infe...    A                A                            279    46.7   6.0      ✓  [128/163, 0.785]  192.168.4.24:9993
+164/448  gpqa_000_206         GPQA        Astronomers are currently observing a circu...    A                A                            1664   47.3   35.1     ✓  [129/164, 0.787]  192.168.4.24:9993
+165/448  gpqa_000_021         GPQA        Let an infinite plate, with conductivity si...    A                A                            900    47.6   18.9     ✓  [130/165, 0.788]  192.168.4.24:9993
+166/448  gpqa_000_173         GPQA        Identify the final product D in the followi...    B                C                            28054  40.4   694.4    ✗  [130/166, 0.783]  192.168.4.24:9993
+167/448  gpqa_000_268         GPQA        Suppose AGNs emitted all their energy outpu...    A                A                            338    49.7   6.8      ✓  [131/167, 0.784]  192.168.4.24:9993
+168/448  gpqa_000_367         GPQA        You have prepared an unknown unsaturated co...    A                A                            1607   48.2   33.3     ✓  [132/168, 0.786]  192.168.4.24:9993
+169/448  gpqa_000_036         GPQA        methyl isoamyl ketone is treated with hydro...    A                A                            1098   48.4   22.7     ✓  [133/169, 0.787]  192.168.4.24:9993
+170/448  gpqa_000_390         GPQA        5-fluorocyclopenta-1,3-diene is reacted wit...    A                D                            41361  43.7   947.4    ✗  [133/170, 0.782]  192.168.4.24:9993
+171/448  gpqa_000_277         GPQA        A collimated beam emerges from an analyzing...    C                C                            2991   47.5   63.0     ✓  [134/171, 0.784]  192.168.4.24:9993
+172/448  gpqa_000_047         GPQA        Which of the following statements about enh...    D                D                            5803   45.9   126.3    ✓  [135/172, 0.785]  192.168.4.24:9993
+173/448  gpqa_000_086         GPQA        ChIP-seq detected a highly significant bind...    B                B                            1217   42.7   28.4     ✓  [136/173, 0.786]  192.168.4.24:9993
+174/448  gpqa_000_063         GPQA        Dienes are organic compounds with two adjac...    C                C                            1307   50.4   25.9     ✓  [137/174, 0.787]  192.168.4.24:9993
+175/448  gpqa_000_257         GPQA        Read the following passage on Wnt3a signali...    A                A                            644    50.5   12.7     ✓  [138/175, 0.789]  192.168.4.24:9993
+176/448  gpqa_000_279         GPQA        Consider a rhombohedral crystal, with the i...    B                B                            847    55.5   15.2     ✓  [139/176, 0.790]  192.168.4.24:9993
+177/448  gpqa_000_363         GPQA        The Interaction between the bosonic field X...    A                A                            555    50.6   10.9     ✓  [140/177, 0.791]  192.168.4.24:9993
+178/448  gpqa_000_274         GPQA        Using the molecular formula and 1H NMR data...    B                B                            984    55.0   17.9     ✓  [141/178, 0.792]  192.168.4.24:9993
+179/448  gpqa_000_353         GPQA        Imagine an uncharged spherical conductor of...    B                B                            434    52.4   8.3      ✓  [142/179, 0.793]  192.168.4.24:9993
+180/448  gpqa_000_083         GPQA        We mix 20 cm3 0.1 M CH₃COOH with 40 cm3 0...    A                A                            2043   50.8   40.2     ✓  [143/180, 0.794]  192.168.4.24:9993
+181/448  gpqa_000_000         GPQA        A large gene has dozens of exons, of which ...    D                D                            941    46.6   20.2     ✓  [144/181, 0.796]  192.168.4.24:9993
+182/448  gpqa_000_223         GPQA        What is the index of hydrogen deficiency of...    D                D                            7312   44.1   165.7    ✓  [145/182, 0.797]  192.168.4.24:9993
+183/448  gpqa_000_443         GPQA        Planet hunters decided to conduct follow-up...    A                A                            874    48.7   17.9     ✓  [146/183, 0.798]  192.168.4.24:9993
+184/448  gpqa_000_311         GPQA        Compounds that have the same molecular form...    B                B                            433    52.0   8.3      ✓  [147/184, 0.799]  192.168.4.24:9993
+185/448  gpqa_000_156         GPQA        Which of the following four-body processes ...    A                A                            680    43.4   15.7     ✓  [148/185, 0.800]  192.168.4.24:9993
+186/448  gpqa_000_362         GPQA        Calculate the enthalpy of neutralization wh...    D                D                            709    54.2   13.1     ✓  [149/186, 0.801]  192.168.4.24:9993
+187/448  gpqa_000_172         GPQA        Consider a Fermi gas of N relativistic elec...    D                D                            1691   45.2   37.4     ✓  [150/187, 0.802]  192.168.4.24:9993
+188/448  gpqa_000_239         GPQA        cyclohexanone is treated with LDA at low te...    C                C                            33281  40.7   816.9    ✓  [151/188, 0.803]  192.168.4.24:9993
+189/448  gpqa_000_402         GPQA        In a specific region of the sky, astronomer...    B                B                            472    49.8   9.4      ✓  [152/189, 0.804]  192.168.4.24:9993
+190/448  gpqa_000_326         GPQA        A spaceship travelling with speed 0.5c alon...    B                B                            7069   47.9   147.6    ✓  [153/190, 0.805]  192.168.4.24:9993
+191/448  gpqa_000_337         GPQA        A spherical shell with a radius R has an el...    B                B                            351    51.7   6.8      ✓  [154/191, 0.806]  192.168.4.24:9993
+192/448  gpqa_000_194         GPQA        A scientist tries to uncover a downstream p...    B                B                            351    46.6   7.5      ✓  [155/192, 0.807]  192.168.4.24:9993
+193/448  gpqa_000_310         GPQA        A scientist wants to test the effect of a m...    A                A                            1104   46.4   23.8     ✓  [156/193, 0.808]  192.168.4.24:9993
+194/448  gpqa_000_136         GPQA        An atomic nucleus of mass M is at rest with...    C                C                            1320   46.5   28.4     ✓  [157/194, 0.809]  192.168.4.24:9993
+195/448  gpqa_000_227         GPQA        Which sequence of reactions from the follow...    B                B                            15422  45.9   335.9    ✓  [158/195, 0.810]  192.168.4.24:9993
+196/448  gpqa_000_238         GPQA        Determine the product obtained when 3,4-dim...    C                C                            8719   45.3   192.6    ✓  [159/196, 0.811]  192.168.4.24:9993
+197/448  gpqa_000_225         GPQA        Two planets have been detected orbiting a s...    C                C                            1310   51.2   25.6     ✓  [160/197, 0.812]  192.168.4.24:9993
+198/448  gpqa_000_254         GPQA        Identify the possible product when (1S,4R)-...    D                D                            53050  47.1   1126.4   ✓  [161/198, 0.813]  192.168.4.24:9993
+199/448  gpqa_000_280         GPQA        Some plants lack chlorophyll as they have e...    D                D                            2257   45.2   49.9     ✓  [162/199, 0.814]  192.168.4.24:9993
+200/448  gpqa_000_396         GPQA        You are analyzing a small peptidic compound...    D                D                            586    43.2   13.5     ✓  [163/200, 0.815]  192.168.4.24:9993
+201/448  gpqa_000_081         GPQA        Consider an electromagnetic wave incident o...    D                D                            6080   48.0   126.6    ✓  [164/201, 0.816]  192.168.4.24:9993
+202/448  gpqa_000_064         GPQA        You are studying a nuclear decay which conv...    D                D                            22024  44.0   500.2    ✓  [165/202, 0.817]  192.168.4.24:9993
+203/448  gpqa_000_291         GPQA        Non-relativistic particles of mass m1, comi...    B                B                            6304   44.8   140.6    ✓  [166/203, 0.818]  192.168.4.24:9993
+204/448  gpqa_000_348         GPQA        Which of the following sequences is correct...    A                A                            557    49.3   11.3     ✓  [167/204, 0.819]  192.168.4.24:9993
+205/448  gpqa_000_199         GPQA        The state $|\psi (t)>$ of a system at time ...    A                A                            1300   49.6   26.2     ✓  [168/205, 0.820]  192.168.4.24:9993
+206/448  gpqa_000_432         GPQA        What is the pH value of an aqueous solution...    C                C                            1299   52.3   24.8     ✓  [169/206, 0.820]  192.168.4.24:9993
+207/448  gpqa_000_412         GPQA        Arrange the nucleophiles (1. 4-methylcycloh...    A                A                            1310   47.0   27.8     ✓  [170/207, 0.821]  192.168.4.24:9993
+208/448  gpqa_000_305         GPQA        An electron is moving along the horizontal ...    B                B                            845    52.2   16.2     ✓  [171/208, 0.822]  192.168.4.24:9993
+209/448  gpqa_000_117         GPQA        Identify the compound C9H11NO2 using the gi...    A                A                            439    51.3   8.5      ✓  [172/209, 0.823]  192.168.4.24:9993
+210/448  gpqa_000_190         GPQA        Hexa-1,5-diyene is coupled in the presence ...    C                C                            13105  44.1   296.8    ✓  [173/210, 0.824]  192.168.4.24:9993
+211/448  gpqa_000_331         GPQA        Consider a finite well potential of potenti...    C                C                            411    46.7   8.8      ✓  [174/211, 0.825]  192.168.4.24:9993
+212/448  gpqa_000_149         GPQA        Suppose you have two point particles, each ...    A                A                            2593   44.4   58.4     ✓  [175/212, 0.825]  192.168.4.24:9993
+213/448  gpqa_000_249         GPQA        In gametogenesis, the germline undergoes tw...    D                D                            421    47.7   8.8      ✓  [176/213, 0.826]  192.168.4.24:9993
+214/448  gpqa_000_411         GPQA        Imagine an operator $\vec{P}$ of a system h...    B                B                            396    55.5   7.1      ✓  [177/214, 0.827]  192.168.4.24:9993
+215/448  gpqa_000_079         GPQA        Suppose you are studying a system of three ...    A                A                            366    45.8   8.0      ✓  [178/215, 0.828]  192.168.4.24:9993
+216/448  gpqa_000_125         GPQA        Given a 60% w/v dibasic strong acid (MW : 1...    C                C                            665    54.2   12.2     ✓  [179/216, 0.829]  192.168.4.24:9993
+217/448  gpqa_000_134         GPQA        You have prepared a di-substituted 6-member...    B                B                            1836   46.7   39.3     ✓  [180/217, 0.829]  192.168.4.24:9993
+218/448  gpqa_000_176         GPQA        reaction of solid A with 8 equivalents of g...    A                A                            51884  45.3   1144.5   ✓  [181/218, 0.830]  192.168.4.24:9993
+219/448  gpqa_000_026         GPQA        "Scientist aims to analyze 200 nucleotides ...    D                A                            15198  45.8   331.9    ✗  [181/219, 0.826]  192.168.4.24:9993
+220/448  gpqa_000_186         GPQA        Determine which set of states mentioned bel...    A                A                            985    53.4   18.4     ✓  [182/220, 0.827]  192.168.4.24:9993
+221/448  gpqa_000_013         GPQA        A quantum mechanical particle of mass m mov...    B                B                            579    55.5   10.4     ✓  [183/221, 0.828]  192.168.4.24:9993
+222/448  gpqa_000_045         GPQA        What is the concentration of calcium ions i...    B                B                            306    53.5   5.7      ✓  [184/222, 0.829]  192.168.4.24:9993
+223/448  gpqa_000_240         GPQA        A meta-substituted benzoic acid reacts with...    C                C                            2678   40.2   66.6     ✓  [185/223, 0.830]  192.168.4.24:9993
+224/448  gpqa_000_228         GPQA        Let a pendulum consist of an object hanging...    A                C                            710    51.9   13.7     ✗  [185/224, 0.826]  192.168.4.24:9993
+225/448  gpqa_000_322         GPQA        Imagine a radioactive nuclei X(Z,A) can dec...    D                D                            1168   50.5   23.1     ✓  [186/225, 0.827]  192.168.4.24:9993
+226/448  gpqa_000_408         GPQA        The diameter of the planet Tatooine is 1046...    C                C                            2856   45.7   62.4     ✓  [187/226, 0.827]  192.168.4.24:9993
+227/448  gpqa_000_296         GPQA        Satellites in low Earth orbit have detect t...    C                C                            7663   43.7   175.5    ✓  [188/227, 0.828]  192.168.4.24:9993
+228/448  gpqa_000_189         GPQA        A spin-half particle is in a mixed ensemble...    A                B                            30943  47.5   652.0    ✗  [188/228, 0.825]  192.168.4.24:9993
+229/448  gpqa_000_236         GPQA        Stars in our galaxy have different composit...    C                A                            420    49.6   8.4      ✗  [188/229, 0.821]  192.168.4.24:9993
+230/448  gpqa_000_386         GPQA        A 35-year-old woman presents with a painles...    C                C                            546    43.4   12.6     ✓  [189/230, 0.822]  192.168.4.24:9993
+231/448  gpqa_000_150         GPQA        Identify the missing reagents in the follow...    C                C                            382    48.6   7.8      ✓  [190/231, 0.823]  192.168.4.24:9993
+232/448  gpqa_000_040         GPQA        How many of the following compounds will ex...    A                A                            26240  46.7   561.8    ✓  [191/232, 0.823]  192.168.4.24:9993
+233/448  gpqa_000_399         GPQA        The state of a system at time t is given by...    C                C                            443    54.2   8.1      ✓  [192/233, 0.824]  192.168.4.24:9993
+234/448  gpqa_000_365         GPQA        A synchrocyclotron is a special type of cyc...    B                B                            612    49.9   12.2     ✓  [193/234, 0.825]  192.168.4.24:9993
+235/448  gpqa_000_108         GPQA        A light beam is propagating through a glass...    D                D                            440    53.9   8.1      ✓  [194/235, 0.826]  192.168.4.24:9993
+236/448  gpqa_000_122         GPQA        You would like to use PCR to amplify the fo...    C                C                            729    47.2   15.4     ✓  [195/236, 0.826]  192.168.4.24:9993
+237/448  gpqa_000_272         GPQA        Which of the SM gauge groups can be approxi...    D                D                            2470   43.0   57.4     ✓  [196/237, 0.827]  192.168.4.24:9993
+238/448  gpqa_000_383         GPQA        A team of exoplanet hunters employed a comb...    D                D                            297    51.6   5.7      ✓  [197/238, 0.828]  192.168.4.24:9993
+239/448  gpqa_000_115         GPQA        Racemic 3-methylpent-1-ene is treated with ...    C                C                            1280   48.2   26.5     ✓  [198/239, 0.828]  192.168.4.24:9993
+240/448  gpqa_000_140         GPQA        The |3,0,0\rangle state in the standard not...    D                D                            4922   45.5   108.2    ✓  [199/240, 0.829]  192.168.4.24:9993
+241/448  gpqa_000_237         GPQA        Identify the starting material X in the fol...    C                B                            31266  44.4   703.5    ✗  [199/241, 0.826]  192.168.4.24:9993
+242/448  gpqa_000_294         GPQA        You have prepared an unknown compound. To i...    C                C                            668    48.6   13.7     ✓  [200/242, 0.826]  192.168.4.24:9993
+243/448  gpqa_000_350         GPQA        During a quantum communication task of a qu...    C                D                            393    47.7   8.2      ✗  [200/243, 0.823]  192.168.4.24:9993
+244/448  gpqa_000_361         GPQA        Parallax of a star is measured to be 2 mill...    A                A                            168    56.5   3.0      ✓  [201/244, 0.824]  192.168.4.24:9993
+245/448  gpqa_000_132         GPQA        methylcyclopentadiene (which exists as a fl...    A                C                            24218  41.3   586.2    ✗  [201/245, 0.820]  192.168.4.24:9993
+246/448  gpqa_000_011         GPQA        We would like to dissolve (at 25°С) 0.1 g...    B                C                            9804   47.1   208.1    ✗  [201/246, 0.817]  192.168.4.24:9993
+247/448  gpqa_000_143         GPQA        A particle can exist between an outer and a...    D                D                            965    52.5   18.4     ✓  [202/247, 0.818]  192.168.4.24:9993
+248/448  gpqa_000_375         GPQA        A particle is placed in a infinite, one-dim...    D                D                            722    47.1   15.3     ✓  [203/248, 0.819]  192.168.4.24:9993
+249/448  gpqa_000_158         GPQA        You have prepared an unknown alkane compoun...    C                C                            4934   48.5   101.8    ✓  [204/249, 0.819]  192.168.4.24:9993
+250/448  gpqa_000_175         GPQA        Which of these conditions is associated wit...    B                A                            1077   45.8   23.5     ✗  [204/250, 0.816]  192.168.4.24:9993
+251/448  gpqa_000_127         GPQA        You are studying the patterns of inheritanc...    B                B                            1217   46.5   26.1     ✓  [205/251, 0.817]  192.168.4.24:9993
+252/448  gpqa_000_215         GPQA        The Mott-Gurney equation describes the dark...    D                D                            319    47.9   6.6      ✓  [206/252, 0.817]  192.168.4.24:9993
+253/448  gpqa_000_288         GPQA        Consider a bound system of two nucleons (NN...    B                B                            22005  40.8   539.9    ✓  [207/253, 0.818]  192.168.4.24:9993
+254/448  gpqa_000_220         GPQA        A researcher observes at his laboratory tha...    D                D                            971    50.8   19.1     ✓  [208/254, 0.819]  192.168.4.24:9993
+255/448  gpqa_000_072         GPQA        A textile dye containing an extensively con...    A                A                            3783   44.4   85.3     ✓  [209/255, 0.820]  192.168.4.24:9993
+256/448  gpqa_000_323         GPQA        Select the major products for the following...    B                B                            1981   46.2   42.9     ✓  [210/256, 0.820]  192.168.4.24:9993
+257/448  gpqa_000_250         GPQA        Identify the starting material, A, in the f...    D                D                            15552  45.9   338.9    ✓  [211/257, 0.821]  192.168.4.24:9993
+258/448  gpqa_000_420         GPQA        In an inactive state, a transcription facto...    C                D                            4060   44.7   90.8     ✗  [211/258, 0.818]  192.168.4.24:9993
+259/448  gpqa_000_074         GPQA        When 500 mL of PH3 is decomposed the total ...    A                A                            573    53.4   10.7     ✓  [212/259, 0.819]  192.168.4.24:9993
+260/448  gpqa_000_038         GPQA        Researchers are attempting to detect transi...    B                B                            597    51.3   11.6     ✓  [213/260, 0.819]  192.168.4.24:9993
+261/448  gpqa_000_380         GPQA        The Pinacol-Pinacolone rearrangement is a c...    C                C                            7146   47.2   151.2    ✓  [214/261, 0.820]  192.168.4.24:9993
+262/448  gpqa_000_141         GPQA        A scientist injected Cas9 messenger RNA, a ...    B                B                            336    44.8   7.5      ✓  [215/262, 0.821]  192.168.4.24:9993
+263/448  gpqa_000_219         GPQA        We dilute 20.00 cm3 0.05 M acetic acid with...    A                A                            771    55.5   13.9     ✓  [216/263, 0.821]  192.168.4.24:9993
+264/448  gpqa_000_142         GPQA        Which of the following products is formed w...    D                D                            6262   44.5   140.5    ✓  [217/264, 0.822]  192.168.4.24:9993
+265/448  gpqa_000_009         GPQA        In a cycloaddition reaction, two π systems...    A                A                            76782  48.3   1590.1   ✓  [218/265, 0.823]  192.168.4.24:9993
+266/448  gpqa_000_097         GPQA        Consider a stack of N optical layers (made ...    B                B                            5378   47.7   112.8    ✓  [219/266, 0.823]  192.168.4.24:9993
+267/448  gpqa_000_415         GPQA        A chemist performs two reactions:          ...    A                A                            1455   40.7   35.7     ✓  [220/267, 0.824]  192.168.4.24:9993
+268/448  gpqa_000_295         GPQA        Three planets are orbiting the same star, e...    C                C                            422    54.6   7.7      ✓  [221/268, 0.825]  192.168.4.24:9993
+269/448  gpqa_000_442         GPQA        The reaction of silver and oxygen to silver...    C                C                            2101   50.1   41.9     ✓  [222/269, 0.825]  192.168.4.24:9993
+270/448  gpqa_000_201         GPQA        There is a C-NOT gate where the condition i...    C                C                            279    51.2   5.4      ✓  [223/270, 0.826]  192.168.4.24:9993
+271/448  gpqa_000_263         GPQA        You identified a new ligand-receptor pair i...    C                C                            14859  45.0   330.3    ✓  [224/271, 0.827]  192.168.4.24:9993
+272/448  gpqa_000_327         GPQA        Given a reaction starting with 4,5-dimethyl...    B                B                            319    49.7   6.4      ✓  [225/272, 0.827]  192.168.4.24:9993
+273/448  gpqa_000_328         GPQA        "Scientist aim to detect plasmid-mediated q...    B                B                            386    49.3   7.8      ✓  [226/273, 0.828]  192.168.4.24:9993
+274/448  gpqa_000_178         GPQA        The spectrum of star A, plotted as a functi...    D                D                            592    51.9   11.4     ✓  [227/274, 0.828]  192.168.4.24:9993
+275/448  gpqa_000_418         GPQA         Consider a 1-dimensional relativistic harm...    A                A                            536    51.8   10.3     ✓  [228/275, 0.829]  192.168.4.24:9993
+276/448  gpqa_000_349         GPQA        A dicarboxylic acid containing a cis-alkene...    A                A                            18581  42.1   440.9    ✓  [229/276, 0.830]  192.168.4.24:9993
+277/448  gpqa_000_099         GPQA        The water and oil contact angles on a smoot...    D                D                            569    47.3   12.0     ✓  [230/277, 0.830]  192.168.4.24:9993
+278/448  gpqa_000_032         GPQA        Find KE of product particles in,           ...    A                A                            587    55.0   10.7     ✓  [231/278, 0.831]  192.168.4.24:9993
+279/448  gpqa_000_314         GPQA        Identify product D in the following series ...    A                A                            69711  47.6   1464.0   ✓  [232/279, 0.832]  192.168.4.24:9993
+280/448  gpqa_000_111         GPQA        Two stars are being studied. It has been ob...    B                B                            638    52.2   12.2     ✓  [233/280, 0.832]  192.168.4.24:9993
+281/448  gpqa_000_369         GPQA        Which one of the following is the least cor...    A                A                            298    52.8   5.6      ✓  [234/281, 0.833]  192.168.4.24:9993
+282/448  gpqa_000_434         GPQA        Let's define the critical distance for a si...    C                C                            2345   47.0   49.9     ✓  [235/282, 0.833]  192.168.4.24:9993
+283/448  gpqa_000_271         GPQA        While studying a yeast protein X, a molecul...    C                C                            387    45.2   8.5      ✓  [236/283, 0.834]  192.168.4.24:9993
+284/448  gpqa_000_029         GPQA        Among the following exoplanets, which one h...    D                D                            470    50.8   9.2      ✓  [237/284, 0.835]  192.168.4.24:9993
+285/448  gpqa_000_231         GPQA        You have prepared a di-substituted 6-member...    D                B                            1087   48.3   22.5     ✗  [237/285, 0.832]  192.168.4.24:9993
+286/448  gpqa_000_447         GPQA        Which of the four fundamental forces presen...    B                B                            304    47.7   6.4      ✓  [238/286, 0.832]  192.168.4.24:9993
+287/448  gpqa_000_004         GPQA        A coating is applied to a substrate resulti...    D                C                            27527  42.1   653.4    ✗  [238/287, 0.829]  192.168.4.24:9993
+288/448  gpqa_000_247         GPQA        The angular size of the event horizon of a ...    D                D                            1177   51.7   22.8     ✓  [239/288, 0.830]  192.168.4.24:9993
+289/448  gpqa_000_148         GPQA        A Ph.D. student conducts experimental work ...    D                D                            440    42.9   10.2     ✓  [240/289, 0.830]  192.168.4.24:9993
+290/448  gpqa_000_275         GPQA        Astronomers are currently observing a star ...    A                A                            1127   49.7   22.7     ✓  [241/290, 0.831]  192.168.4.24:9993
+291/448  gpqa_000_031         GPQA        You are interested in studying a rare type ...    C                C                            484    46.4   10.4     ✓  [242/291, 0.832]  192.168.4.24:9993
+292/448  gpqa_000_262         GPQA        How many of the stars listed below would be...    C                C                            25041  46.4   539.4    ✓  [243/292, 0.832]  192.168.4.24:9993
+293/448  gpqa_000_417         GPQA        Astronomers are observing a planet with a r...    B                B                            2533   48.7   52.0     ✓  [244/293, 0.833]  192.168.4.24:9993
+294/448  gpqa_000_395         GPQA        Two compounds, N-ethyl-N,2,2-trimethylbutan...    C                C                            550    52.2   10.5     ✓  [245/294, 0.833]  192.168.4.24:9993
+295/448  gpqa_000_145         GPQA        Given the measured phase shifts $\delta_o=9...    D                D                            1390   52.0   26.7     ✓  [246/295, 0.834]  192.168.4.24:9993
+296/448  gpqa_000_419         GPQA        Compound X, which has the following IR and ...    D                D                            3996   48.5   82.4     ✓  [247/296, 0.834]  192.168.4.24:9993
+297/448  gpqa_000_160         GPQA        A group of physics students is wondering wh...    B                C                            529    47.6   11.1     ✗  [247/297, 0.832]  192.168.4.24:9993
+298/448  gpqa_000_155         GPQA        Identify the correct sequence of reagents t...    D                D                            908    50.5   18.0     ✓  [248/298, 0.832]  192.168.4.24:9993
+299/448  gpqa_000_389         GPQA        consider the following four compounds:     ...    A                N/A                          N/A    N/A    n/a      ⚠  [248/299, 0.829]  192.168.4.24:9993
+300/448  gpqa_000_378         GPQA        Consider a one-dimensional spin chain, in w...    B                A                            473    36.3   13.0     ✗  [248/300, 0.827]  192.168.4.24:9993
+301/448  gpqa_000_404         GPQA        2-(2-oxopropoxy)acetaldehyde, when treated ...    C                C                            6412   29.9   214.7    ✓  [249/301, 0.827]  192.168.4.24:9993
+302/448  gpqa_000_006         GPQA        aniline is heated with sulfuric acid, formi...    D                D                            7067   32.9   214.6    ✓  [250/302, 0.828]  192.168.4.24:9993
+303/448  gpqa_000_405         GPQA        A signal transduction network in living cel...    D                D                            400    33.5   11.9     ✓  [251/303, 0.828]  192.168.4.24:9993
+304/448  gpqa_000_076         GPQA        What is the energy of the Relativistic Heav...    D                D                            1709   34.4   49.7     ✓  [252/304, 0.829]  192.168.4.24:9993
+305/448  gpqa_000_392         GPQA        Which one of the following in NOT a constra...    C                C                            666    32.8   20.3     ✓  [253/305, 0.830]  192.168.4.24:9993
+306/448  gpqa_000_355         GPQA        We have a solution which has the volume of ...    C                C                            999    36.6   27.3     ✓  [254/306, 0.830]  192.168.4.24:9993
+307/448  gpqa_000_302         GPQA        The procedure of the development of therape...    A                A                            304    31.8   9.5      ✓  [255/307, 0.831]  192.168.4.24:9993
+308/448  gpqa_000_213         GPQA        Astronomers are searching for exoplanets ar...    B                B                            23297  33.9   687.6    ✓  [256/308, 0.831]  192.168.4.24:9993
+309/448  gpqa_000_068         GPQA        You have prepared an unknown product with t...    C                C                            17669  45.3   390.4    ✓  [257/309, 0.832]  192.168.4.24:9993
+310/448  gpqa_000_202         GPQA        "Scientist aims to detect Severe acute resp...    A                A                            1476   45.1   32.7     ✓  [258/310, 0.832]  192.168.4.24:9993
+311/448  gpqa_000_232         GPQA        On sequencing the genome of a new fungal sp...    D                D                            529    44.4   11.9     ✓  [259/311, 0.833]  192.168.4.24:9993
+312/448  gpqa_000_283         GPQA        Which of the following stars rotates the fa...    C                C                            6508   45.6   142.8    ✓  [260/312, 0.833]  192.168.4.24:9993
+313/448  gpqa_000_089         GPQA        Ozonolysis of compound A produces 3-methylc...    A                D                            13550  46.8   289.6    ✗  [260/313, 0.831]  192.168.4.24:9993
+314/448  gpqa_000_037         GPQA        Identify the final product produced when cy...    D                C                            19515  46.8   416.6    ✗  [260/314, 0.828]  192.168.4.24:9993
+315/448  gpqa_000_057         GPQA        In an experiment, a researcher reacted ((2,...    C                C                            4114   46.4   88.6     ✓  [261/315, 0.829]  192.168.4.24:9993
+316/448  gpqa_000_135         GPQA        Determine the starting material needed to s...    C                C                            6059   48.7   124.3    ✓  [262/316, 0.829]  192.168.4.24:9993
+317/448  gpqa_000_182         GPQA        Given the following Lagrangian             ...    C                C                            485    50.2   9.6      ✓  [263/317, 0.830]  192.168.4.24:9993
+318/448  gpqa_000_401         GPQA        In the vacuum, we have the following mixtur...    A                A                            229    50.6   4.5      ✓  [264/318, 0.830]  192.168.4.24:9993
+319/448  gpqa_000_146         GPQA        Which of the following physical theories ne...    C                C                            216    53.8   4.0      ✓  [265/319, 0.831]  192.168.4.24:9993
+320/448  gpqa_000_284         GPQA        Which of the following (effective) particle...    A                A                            611    50.7   12.0     ✓  [266/320, 0.831]  192.168.4.24:9993
+321/448  gpqa_000_056         GPQA        A student regrets that he fell asleep durin...    A                D                            811    45.7   17.7     ✗  [266/321, 0.829]  192.168.4.24:9993
+322/448  gpqa_000_066         GPQA        A research group is investigating the produ...    A                A                            332    49.5   6.7      ✓  [267/322, 0.829]  192.168.4.24:9993
+323/448  gpqa_000_015         GPQA        Which of the following statements is a corr...    A                A                            1271   48.7   26.1     ✓  [268/323, 0.830]  192.168.4.24:9993
+324/448  gpqa_000_340         GPQA        In the course of some peptide chemistry, yo...    C                C                            2327   45.0   51.7     ✓  [269/324, 0.830]  192.168.4.24:9993
+325/448  gpqa_000_114         GPQA        Four identical spin-1/2 particles are place...    A                A                            2689   49.5   54.3     ✓  [270/325, 0.831]  192.168.4.24:9993
+326/448  gpqa_000_269         GPQA        Which of these statements about DNA methyla...    B                B                            1528   46.1   33.1     ✓  [271/326, 0.831]  192.168.4.24:9993
+327/448  gpqa_000_267         GPQA        Anthracene and dimethyl acetylenedicarboxyl...    A                A                            34034  41.7   815.5    ✓  [272/327, 0.832]  192.168.4.24:9993
+328/448  gpqa_000_065         GPQA        "Oh, I know you," the ribonucleoprotein par...    C                C                            507    47.7   10.6     ✓  [273/328, 0.832]  192.168.4.24:9993
+329/448  gpqa_000_235         GPQA        The state $\psi$ of a system is given in te...    D                D                            537    55.5   9.7      ✓  [274/329, 0.833]  192.168.4.24:9993
+330/448  gpqa_000_069         GPQA        methyl 2-oxocyclohexane-1-carboxylate is he...    D                D                            320    52.3   6.1      ✓  [275/330, 0.833]  192.168.4.24:9993
+331/448  gpqa_000_230         GPQA        Consider we have 4 particles produced each ...    D                B                            1113   47.7   23.3     ✗  [275/331, 0.831]  192.168.4.24:9993
+332/448  gpqa_000_034         GPQA        A methanol solution of (R)-(+)-Limonene is ...    C                A                            21595  42.3   510.8    ✗  [275/332, 0.828]  192.168.4.24:9993
+333/448  gpqa_000_101         GPQA        A molecule consists of three atoms with spi...    D                D                            772    51.2   15.1     ✓  [276/333, 0.829]  192.168.4.24:9993
+334/448  gpqa_000_180         GPQA        A transiting planet candidate has been dete...    A                A                            806    47.5   17.0     ✓  [277/334, 0.829]  192.168.4.24:9993
+335/448  gpqa_000_005         GPQA        Consider the following metric:             ...    A                A                            801    53.3   15.0     ✓  [278/335, 0.830]  192.168.4.24:9993
+336/448  gpqa_000_070         GPQA        A reaction of a liquid organic compound, wh...    A                A                            946    46.3   20.4     ✓  [279/336, 0.830]  192.168.4.24:9993
+337/448  gpqa_000_290         GPQA        Consider a two-level system (transition fre...    A                A                            271    52.9   5.1      ✓  [280/337, 0.831]  192.168.4.24:9993
+338/448  gpqa_000_196         GPQA        You want to study the role of the GADD45G p...    A                A                            25913  48.6   533.0    ✓  [281/338, 0.831]  192.168.4.24:9993
+339/448  gpqa_000_273         GPQA        You have created a therapeutic mRNA molecul...    C                C                            485    46.5   10.4     ✓  [282/339, 0.832]  192.168.4.24:9993
+340/448  gpqa_000_008         GPQA        In a parallel universe where a magnet can h...    B                B                            263    53.1   4.9      ✓  [283/340, 0.832]  192.168.4.24:9993
+341/448  gpqa_000_391         GPQA        You identified several new antigens in a re...    D                D                            801    48.3   16.5     ✓  [284/341, 0.833]  192.168.4.24:9993
+342/448  gpqa_000_162         GPQA        By considering different factors like heat,...    A                A                            20877  47.4   440.6    ✓  [285/342, 0.833]  192.168.4.24:9993
+343/448  gpqa_000_445         GPQA        A coating is applied to a substrate resulti...    D                D                            920    47.5   19.4     ✓  [286/343, 0.834]  192.168.4.24:9993
+344/448  gpqa_000_316         GPQA        3-(hydroxymethyl)-5-(prop-1-en-2-yl)cyclohe...    C                C                            2620   40.2   65.1     ✓  [287/344, 0.834]  192.168.4.24:9993
+345/448  gpqa_000_248         GPQA        A research chemist specializing in organic ...    A                A                            1961   50.1   39.1     ✓  [288/345, 0.835]  192.168.4.24:9993
+346/448  gpqa_000_209         GPQA        Very large number of neutrinos produced by ...    B                B                            1261   40.6   31.0     ✓  [289/346, 0.835]  192.168.4.24:9993
+347/448  gpqa_000_207         GPQA        Performing observations at the La Silla Obs...    C                C                            976    44.9   21.7     ✓  [290/347, 0.836]  192.168.4.24:9993
+348/448  gpqa_000_090         GPQA        Consider the Y-component of the intrinsic a...    A                A                            623    52.1   11.9     ✓  [291/348, 0.836]  192.168.4.24:9993
+349/448  gpqa_000_028         GPQA        A chemist performed a reaction on 2,3-diphe...    D                C                            3277   48.0   68.2     ✗  [291/349, 0.834]  192.168.4.24:9993
+350/448  gpqa_000_437         GPQA        How many components of a Dirac neutrino are...    D                D                            1853   46.1   40.2     ✓  [292/350, 0.834]  192.168.4.24:9993
+351/448  gpqa_000_359         GPQA        A scientist studies the evolution of four c...    D                D                            19738  49.6   398.2    ✓  [293/351, 0.835]  192.168.4.24:9993
+352/448  gpqa_000_137         GPQA        Which of the following sequences is correct...    A                A                            1049   53.9   19.4     ✓  [294/352, 0.835]  192.168.4.24:9993
+353/448  gpqa_000_345         GPQA        A group of astronomers is using multiwavele...    B                B                            1003   43.2   23.2     ✓  [295/353, 0.836]  192.168.4.24:9993
+354/448  gpqa_000_226         GPQA        A chemist performed two reactions by taking...    B                B                            5307   46.9   113.1    ✓  [296/354, 0.836]  192.168.4.24:9993
+355/448  gpqa_000_133         GPQA        Astronomers are studying a star with a 1.5 ...    B                B                            2611   44.9   58.1     ✓  [297/355, 0.837]  192.168.4.24:9993
+356/448  gpqa_000_166         GPQA        Consider two electrons are in p orbital ang...    B                B                            307    50.0   6.1      ✓  [298/356, 0.837]  192.168.4.24:9993
+357/448  gpqa_000_103         GPQA        What is a valid synthesis of 4-azido-1-(3-(...    C                C                            656    48.2   13.6     ✓  [299/357, 0.838]  192.168.4.24:9993
+358/448  gpqa_000_165         GPQA        Complete the following reaction by consider...    D                D                            463    51.1   9.0      ✓  [300/358, 0.838]  192.168.4.24:9993
+359/448  gpqa_000_319         GPQA        When saturated epoxides are reacted with or...    B                B                            15193  49.7   305.5    ✓  [301/359, 0.838]  192.168.4.24:9993
+360/448  gpqa_000_078         GPQA        There are two spin 1/2 nuclei in a strong m...    B                B                            565    45.0   12.5     ✓  [302/360, 0.839]  192.168.4.24:9993
+361/448  gpqa_000_335         GPQA        A supernova occurred in our Galaxy. Part of...    B                B                            724    51.1   14.2     ✓  [303/361, 0.839]  192.168.4.24:9993
+362/448  gpqa_000_001         GPQA        Two quantum states with energies E1 and E2 ...    B                B                            385    52.2   7.4      ✓  [304/362, 0.840]  192.168.4.24:9993
+363/448  gpqa_000_318         GPQA        A photon h\nu propagates in the Oz directio...    A                A                            375    53.0   7.1      ✓  [305/363, 0.840]  192.168.4.24:9993
+364/448  gpqa_000_281         GPQA        7-(3-bromopropyl)bicyclo[3.2.0]heptan-6-one...    A                A                            16276  46.1   353.1    ✓  [306/364, 0.841]  192.168.4.24:9993
+365/448  gpqa_000_414         GPQA        You study an Archaea living in extreme envi...    A                A                            447    46.7   9.6      ✓  [307/365, 0.841]  192.168.4.24:9993
+366/448  gpqa_000_436         GPQA        When a solution of barium chloride is added...    D                D                            16798  47.6   353.2    ✓  [308/366, 0.842]  192.168.4.24:9993
+367/448  gpqa_000_382         GPQA        The upper limit of the variance of any para...    A                A                            59646  48.2   1237.1   ✓  [309/367, 0.842]  192.168.4.24:9993
+368/448  gpqa_000_241         GPQA        Calculate the enthalpy of formation of (CH3...    D                D                            1513   53.4   28.3     ✓  [310/368, 0.842]  192.168.4.24:9993
+369/448  gpqa_000_299         GPQA        The chromatin is packaged inside the nucleu...    B                B                            255    47.1   5.4      ✓  [311/369, 0.843]  192.168.4.24:9993
+370/448  gpqa_000_324         GPQA        Consider a system of 3 spin 1/2 particles w...    A                A                            485    52.3   9.3      ✓  [312/370, 0.843]  192.168.4.24:9993
+371/448  gpqa_000_077         GPQA        An electron is in the spin state (3i, 4). F...    A                A                            596    57.4   10.4     ✓  [313/371, 0.844]  192.168.4.24:9993
+372/448  gpqa_000_428         GPQA        Vortex-like elementary excitations in super...    A                A                            1665   49.4   33.7     ✓  [314/372, 0.844]  192.168.4.24:9993
+373/448  gpqa_000_104         GPQA        We have a large ensemble of 10.000 (ten tho...    C                C                            566    55.6   10.2     ✓  [315/373, 0.845]  192.168.4.24:9993
+374/448  gpqa_000_441         GPQA        A paper you are reading about neutrinoless ...    A                C                            455    46.6   9.7      ✗  [315/374, 0.842]  192.168.4.24:9993
+375/448  gpqa_000_161         GPQA        An equimolar mixture of salts A and B weigh...    D                D                            1490   44.6   33.4     ✓  [316/375, 0.843]  192.168.4.24:9993
+376/448  gpqa_000_285         GPQA        Which of the following stars or stellar sys...    C                C                            647    53.6   12.1     ✓  [317/376, 0.843]  192.168.4.24:9993
+377/448  gpqa_000_048         GPQA        The Paranal Observatory is situated in Chil...    A                A                            563    47.9   11.7     ✓  [318/377, 0.844]  192.168.4.24:9993
+378/448  gpqa_000_187         GPQA        Two astronauts of masses 2m and 3m travel a...    D                D                            394    56.0   7.0      ✓  [319/378, 0.844]  192.168.4.24:9993
+379/448  gpqa_000_351         GPQA        A chemist is synthesizing an RNA nucleoside...    D                D                            1731   42.8   40.4     ✓  [320/379, 0.844]  192.168.4.24:9993
+380/448  gpqa_000_144         GPQA        Consider an oscillating charge distribution...    B                A                            721    49.3   14.6     ✗  [320/380, 0.842]  192.168.4.24:9993
+381/448  gpqa_000_110         GPQA        A particle of mass m moves in a 1D potentia...    A                A                            381    56.7   6.7      ✓  [321/381, 0.843]  192.168.4.24:9993
+382/448  gpqa_000_170         GPQA        For multi-Higgs-doublet models, do the Brei...    D                A                            852    47.0   18.1     ✗  [321/382, 0.840]  192.168.4.24:9993
+383/448  gpqa_000_320         GPQA        "Microbiologist applied a mixture of saline...    D                D                            24572  46.4   529.1    ✓  [322/383, 0.841]  192.168.4.24:9993
+384/448  gpqa_000_301         GPQA        Suppose we have a quantum operation E(\rho)...    D                B                            361    52.3   6.9      ✗  [322/384, 0.839]  192.168.4.24:9993
+385/448  gpqa_000_044         GPQA        Consider the extension of the Standard Mode...    A                A                            605    45.2   13.4     ✓  [323/385, 0.839]  192.168.4.24:9993
+386/448  gpqa_000_094         GPQA        In autumn, tree leaves get colourful and dr...    B                A                            1364   45.7   29.8     ✗  [323/386, 0.837]  192.168.4.24:9993
+387/448  gpqa_000_198         GPQA        You want to create a mouse embryonic chimer...    B                B                            4726   44.0   107.5    ✓  [324/387, 0.837]  192.168.4.24:9993
+388/448  gpqa_000_245         GPQA        Identify the starting material(s) required ...    D                D                            16442  48.3   340.6    ✓  [325/388, 0.838]  192.168.4.24:9993
+389/448  gpqa_000_200         GPQA        The Cope rearrangement is a chemical reacti...    B                A                            4914   46.1   106.5    ✗  [325/389, 0.835]  192.168.4.24:9993
+390/448  gpqa_000_017         GPQA        You perform a high-throughput experiment on...    D                D                            758    47.0   16.1     ✓  [326/390, 0.836]  192.168.4.24:9993
+391/448  gpqa_000_332         GPQA        A system whose wave function in a quantum h...    D                D                            589    55.7   10.6     ✓  [327/391, 0.836]  192.168.4.24:9993
+392/448  gpqa_000_229         GPQA        Which one of the following is a correct exp...    B                B                            4301   49.2   87.4     ✓  [328/392, 0.837]  192.168.4.24:9993
+393/448  gpqa_000_312         GPQA        Which of the following observed effects doe...    B                B                            672    47.5   14.1     ✓  [329/393, 0.837]  192.168.4.24:9993
+394/448  gpqa_000_012         GPQA        Calculate the eigenvector of a quantum mech...    B                B                            588    52.5   11.2     ✓  [330/394, 0.838]  192.168.4.24:9993
+395/448  gpqa_000_381         GPQA        If a sperm from species A is injected into ...    B                B                            300    49.5   6.0      ✓  [331/395, 0.838]  192.168.4.24:9993
+396/448  gpqa_000_421         GPQA        Observations of a quasar across the electro...    D                D                            3246   53.2   61.0     ✓  [332/396, 0.838]  192.168.4.24:9993
+397/448  gpqa_000_325         GPQA        acetic acid is treated with bromine, pyridi...    D                D                            13431  42.0   319.6    ✓  [333/397, 0.839]  192.168.4.24:9993
+398/448  gpqa_000_016         GPQA        The universe is filled with the Cosmic Micr...    A                A                            1186   50.1   23.6     ✓  [334/398, 0.839]  192.168.4.24:9993
+399/448  gpqa_000_333         GPQA        A researcher is investigating the role of t...    D                C                            26700  49.1   543.6    ✗  [334/399, 0.837]  192.168.4.24:9993
+400/448  gpqa_000_188         GPQA        We want to observe a decay of a single atom...    D                D                            627    54.1   11.6     ✓  [335/400, 0.838]  192.168.4.24:9993
+401/448  gpqa_000_377         GPQA        1-bromobenzene-2-d is treated with NaNH2 in...    B                B                            1212   48.6   24.9     ✓  [336/401, 0.838]  192.168.4.24:9993
+402/448  gpqa_000_371         GPQA        "The alkene metathesis is a reaction promot...    C                C                            4119   47.2   87.2     ✓  [337/402, 0.838]  192.168.4.24:9993
+403/448  gpqa_000_033         GPQA        Measuring stellar inclinations is fundament...    C                C                            557    50.2   11.1     ✓  [338/403, 0.839]  192.168.4.24:9993
+404/448  gpqa_000_343         GPQA        Which of the following molecules is formed ...    B                B                            8034   48.7   164.9    ✓  [339/404, 0.839]  192.168.4.24:9993
+405/448  gpqa_000_244         GPQA        Potassium Hydrogen Tartrate is quite insolu...    C                D                            1235   44.0   28.0     ✗  [339/405, 0.837]  192.168.4.24:9993
+406/448  gpqa_000_306         GPQA        The reaction of an electron pair donor, nuc...    B                B                            446    52.4   8.5      ✓  [340/406, 0.837]  192.168.4.24:9993
+407/448  gpqa_000_046         GPQA        Two stars (Star_1 and Star_2) each have mas...    A                C                            740    49.9   14.8     ✗  [340/407, 0.835]  192.168.4.24:9993
+408/448  gpqa_000_211         GPQA        You come across an algorithm that gives the...    B                N/A                          N/A    N/A    n/a      ⚠  [340/408, 0.833]  192.168.4.24:9993
+409/448  gpqa_000_430         GPQA        You have transformed E. coli cells with pUC...    B                D                            671    31.3   21.4     ✗  [340/409, 0.831]  192.168.4.24:9993
+410/448  gpqa_000_222         GPQA        The potential vector \vec{A} created by the...    B                B                            1015   37.9   26.7     ✓  [341/410, 0.832]  192.168.4.24:9993
+411/448  gpqa_000_147         GPQA        Determine the pH of the solution of 500 mL ...    D                D                            658    38.3   17.1     ✓  [342/411, 0.832]  192.168.4.24:9993
+412/448  gpqa_000_266         GPQA        Diamond and graphite are present in the sam...    B                B                            459    38.5   11.9     ✓  [343/412, 0.833]  192.168.4.24:9993
+413/448  gpqa_000_427         GPQA        Gases A and B are binary compounds consisti...    D                A                            57247  37.8   1516.4   ✗  [343/413, 0.831]  192.168.4.24:9993
+414/448  gpqa_000_130         GPQA        In a Tn5-based Hi-C protocol performed by a...    B                A                            1295   43.3   29.9     ✗  [343/414, 0.829]  192.168.4.24:9993
+415/448  gpqa_000_303         GPQA        Consider an electron fixed at the origin, a...    B                D                            4076   47.6   85.6     ✗  [343/415, 0.827]  192.168.4.24:9993
+416/448  gpqa_000_062         GPQA        You want to cultivate a population of mouse...    A                A                            458    48.2   9.5      ✓  [344/416, 0.827]  192.168.4.24:9993
+417/448  gpqa_000_131         GPQA        If a charge q is placed d distance away fro...    A                A                            8633   43.3   199.2    ✓  [345/417, 0.827]  192.168.4.24:9993
+418/448  gpqa_000_043         GPQA        v-FLIPS are viral proteins that were first ...    B                B                            240    48.2   5.0      ✓  [346/418, 0.828]  192.168.4.24:9993
+419/448  gpqa_000_183         GPQA        7-(tert-butoxy)bicyclo[2.2.1]hepta-2,5-dien...    D                D                            45131  41.5   1087.3   ✓  [347/419, 0.828]  192.168.4.24:9993
+420/448  gpqa_000_287         GPQA        For a magnetic field \vec{B}, parallel to O...    B                B                            622    50.9   12.2     ✓  [348/420, 0.829]  192.168.4.24:9993
+421/448  gpqa_000_119         GPQA        cyclohexanone was treated with bromine, for...    C                C                            4663   45.8   101.8    ✓  [349/421, 0.829]  192.168.4.24:9993
+422/448  gpqa_000_169         GPQA        There is a spin 1/2 particle with magnetic ...    B                B                            962    45.6   21.1     ✓  [350/422, 0.829]  192.168.4.24:9993
+423/448  gpqa_000_293         GPQA        Let |alpha> be the state describing an elec...    C                C                            866    51.1   16.9     ✓  [351/423, 0.830]  192.168.4.24:9993
+424/448  gpqa_000_088         GPQA        Arrange given compounds (1. Acetophenone, 2...    A                D                            1847   47.6   38.8     ✗  [351/424, 0.828]  192.168.4.24:9993
+425/448  gpqa_000_102         GPQA        Enamine reactions include nucleophilic subs...    A                A                            894    48.0   18.6     ✓  [352/425, 0.828]  192.168.4.24:9993
+426/448  gpqa_000_217         GPQA        Reactant A (C10H9ClO) shows a single negati...    D                D                            9139   42.9   213.0    ✓  [353/426, 0.829]  192.168.4.24:9993
+427/448  gpqa_000_181         GPQA        Astronomers are interested in the luminosit...    B                B                            867    51.2   16.9     ✓  [354/427, 0.829]  192.168.4.24:9993
+428/448  gpqa_000_152         GPQA        Chemical compound A is formed by a metal an...    C                C                            1105   43.7   25.3     ✓  [355/428, 0.829]  192.168.4.24:9993
+429/448  gpqa_000_342         GPQA        A sheet made of electrically bonded metalli...    B                B                            2327   47.5   49.0     ✓  [356/429, 0.830]  192.168.4.24:9993
+430/448  gpqa_000_338         GPQA        Particles are collided at the center of a s...    D                D                            414    49.4   8.4      ✓  [357/430, 0.830]  192.168.4.24:9993
+431/448  gpqa_000_007         GPQA        A spin-half particle is in a linear superpo...    C                C                            313    55.0   5.7      ✓  [358/431, 0.831]  192.168.4.24:9993
+432/448  gpqa_000_334         GPQA        There are a set of RNAs of approximately 20...    A                A                            513    48.0   10.7     ✓  [359/432, 0.831]  192.168.4.24:9993
+433/448  gpqa_000_446         GPQA        Two electromagnetic (em) fields are applied...    B                C                            16341  42.6   383.8    ✗  [359/433, 0.829]  192.168.4.24:9993
+434/448  gpqa_000_264         GPQA        In an experiment, a group of students heate...    D                B                            5336   44.1   120.9    ✗  [359/434, 0.827]  192.168.4.24:9993
+435/448  gpqa_000_118         GPQA        Grover iterator is a quantum gate that ampl...    B                A                            754    46.5   16.2     ✗  [359/435, 0.825]  192.168.4.24:9993
+436/448  gpqa_000_370         GPQA        Which of the following compounds has the mo...    C                C                            1343   50.2   26.7     ✓  [360/436, 0.826]  192.168.4.24:9993
+437/448  gpqa_000_439         GPQA        What is the expectation value of the moment...    D                D                            1097   53.0   20.7     ✓  [361/437, 0.826]  192.168.4.24:9993
+438/448  gpqa_000_126         GPQA        Sigmatropic rearrangement is a class of per...    C                C                            52005  45.0   1154.4   ✓  [362/438, 0.826]  192.168.4.24:9993
+439/448  gpqa_000_073         GPQA        toluene is treated with nitric acid and sul...    C                C                            1333   47.2   28.2     ✓  [363/439, 0.827]  192.168.4.24:9993
+440/448  gpqa_000_394         GPQA        Five binary compounds of fluorine with elem...    A                D                            45368  43.1   1052.3   ✗  [363/440, 0.825]  192.168.4.24:9993
+441/448  gpqa_000_289         GPQA        Which of the following stars can be detecte...    B                B                            6322   47.5   133.0    ✓  [364/441, 0.825]  192.168.4.24:9993
+442/448  gpqa_000_085         GPQA        In a quantum dialog protocol a 4-mode conti...    D                D                            345    45.7   7.5      ✓  [365/442, 0.826]  192.168.4.24:9993
+443/448  gpqa_000_128         GPQA        Hi-C analysis based on 50M cells has reveal...    B                B                            397    43.3   9.1      ✓  [366/443, 0.826]  192.168.4.24:9993
+444/448  gpqa_000_163         GPQA        The state of a system at time t is given by...    C                C                            852    53.5   15.9     ✓  [367/444, 0.827]  192.168.4.24:9993
+445/448  gpqa_000_024         GPQA        Astronomers are studying two binary star sy...    D                D                            494    51.8   9.5      ✓  [368/445, 0.827]  192.168.4.24:9993
+446/448  gpqa_000_292         GPQA        Complete the following reactions and select...    A                A                            2143   47.8   44.8     ✓  [369/446, 0.827]  192.168.4.24:9993
+447/448  gpqa_000_109         GPQA        Astronomers are studying a system of three ...    D                D                            572    54.4   10.5     ✓  [370/447, 0.828]  192.168.4.24:9993
+448/448  gpqa_000_423         GPQA        We have a solution containing Co(II) ions a...    C                C                            696    52.4   13.3     ✓  [371/448, 0.828]  192.168.4.24:9993
+============================================================
+Results: 371/442 correct (83.9%) [80.2%, 87.1%]
+============================================================
+Server errors: 6 (not counted in accuracy; resume to retry)

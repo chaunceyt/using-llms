@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Turbo Kart — a Three.js Mario Kart clone</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0b0e1a;
+      font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    #game-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+    /* subtle vignette for a polished look without post-processing */
+    #vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse at center, transparent 62%, rgba(0, 0, 10, 0.38) 100%);
+      z-index: 5;
+    }
+    #ui-root {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+    }
+    #ui-root > * { pointer-events: auto; }
+    #boot-error {
+      position: fixed;
+      inset: 0;
+      display: none;
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      background: #12141f;
+      color: #ffd166;
+      font-size: 18px;
+      text-align: center;
+      padding: 32px;
+      line-height: 1.6;
+    }
+    #boot-error code { color: #8ecae6; }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+  <div id="vignette"></div>
+  <div id="ui-root"></div>
+  <div id="boot-error"></div>
+  <script type="module" src="./src/main.js"></script>
+  <script>
+    window.addEventListener('error', (e) => {
+      const el = document.getElementById('boot-error');
+      if (el && el.style.display !== 'flex' && document.getElementById('ui-root').childElementCount === 0) {
+        el.style.display = 'flex';
+        el.innerHTML = '<div><h1>Boot error</h1><p>The game failed to start.</p><p><code>' +
+          (e.message || e.error || 'unknown error') + '</code></p><p>Check the browser console for details.</p></div>';
+      }
+    });
+  </script>
+</body>
+</html>
